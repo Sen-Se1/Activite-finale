@@ -7,15 +7,16 @@ Template Scaffolder Backstage destiné à générer automatiquement une **Intern
 | Tâche | Statut |
 | --- | --- |
 | 1.1 Structure du repository, conventions, paramètres communs | ✅ |
-| 1.2 `template.yaml` complet (formulaire, steps, outputs) | ⏳ |
-| 1.3 Documentation technique / TechDocs | ⏳ |
+| 1.2 `template.yaml` complet (formulaire, validation, steps, outputs) | ✅ |
+| 1.3 Documentation technique / TechDocs | ✅ |
+| 2.1 Création automatique du dépôt GitLab (module Scaffolder GitLab) | ⏳ |
 | 2 → 13 Génération app, Ansible, Helm, CI/CD, sécurité, observabilité, GitOps, validation | ⏳ |
 
 ## Arborescence
 
 ```text
 platform-engineering-template/
-├── template.yaml                 # Descripteur Scaffolder (paramètres communs ; steps finalisés en 1.2)
+├── template.yaml                 # Descripteur Scaffolder complet (formulaire, validation, steps, outputs)
 ├── CONVENTIONS.md                # Conventions de nommage (app, composants, namespaces, images, Harbor…)
 ├── PARAMETERS.md                 # Catalogue des paramètres communs du formulaire Backstage
 ├── README.md                     # Ce fichier
@@ -24,7 +25,10 @@ platform-engineering-template/
 │   └── docs/
 │       ├── index.md
 │       ├── architecture.md
-│       └── conventions.md
+│       ├── usage.md
+│       ├── parameters.md
+│       ├── conventions.md
+│       └── validation.md
 ├── scripts/                      # Scripts de maintenance / validation du template
 │   └── validate-template.sh
 └── skeleton/                     # Arborescence générée dans le dépôt applicatif
@@ -34,7 +38,8 @@ platform-engineering-template/
     ├── mkdocs.yml.njk
     ├── docs/
     │   ├── index.md.njk
-    │   └── architecture.md.njk
+    │   ├── architecture.md.njk
+    │   └── usage.md.njk
     ├── apps/
     │   ├── frontend/             # Microservice Next.js (T2.2)
     │   └── backend/              # Microservice Express (T2.2)
@@ -78,3 +83,5 @@ curl -s -H "Authorization: Bearer $TOKEN" \
 ## Conventions et paramètres
 
 Voir [CONVENTIONS.md](CONVENTIONS.md) et [PARAMETERS.md](PARAMETERS.md).
+
+> **Attention (Backstage 1.55.2)** : `publish:github` n’est pas réellement « dry-run » et peut appeler l’API GitHub lors d’un `POST /api/scaffolder/v2/tasks` avec `dryRun: true`. Pour valider uniquement le formulaire et le rendu, utiliser `gitProvider: gitlab` avec `gitlabCatalogInfoUrl`, ou un nom de dépôt existant.

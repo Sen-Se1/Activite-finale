@@ -2,7 +2,7 @@
 
 Créer un **template Backstage “Platform Engineering”** qui génère automatiquement une plateforme libre-service pour une application microservices **Next.js (frontend) + Express (backend)**, couvrant : scaffolding, GitHub/GitLab, Docker, Ansible, K3S, Helm, CI/CD, sécurité, Harbor, Vault, SonarQube, observabilité (Prometheus/Grafana/OpenTelemetry), GitOps (ArgoCD) et notifications Slack.
 
-*Note : la stack Backstage Docker est opérationnelle (`localhost:7007`) et le template `platform-engineering-template` est en cours de construction (T1.1 terminée).*
+*Note : la stack Backstage Docker est opérationnelle (`localhost:7007`), le catalogue et la TechDocs du template `platform-engineering-template` sont publiés (T1.1 → T1.3 terminées).*
 
 ---
 
@@ -13,13 +13,13 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Créer l’arborescence du template Backstage (skeleton, `template.yaml`, docs, scripts).
   - [x] Définir les conventions de nommage (app, composants, namespaces, images, projets Harbor).
   - [x] Définir les variables/paramètres communs (nom app, owner, repo, environnement, domaine, etc.).
-- [ ] **1.2 Créer le template Backstage “Platform Engineering”**
-  - [ ] Rédiger `template.yaml` (metadata, paramètres, steps, outputs).
-  - [ ] Ajouter les paramètres de formulaire nécessaires (provider Git, CI/CD, nom, description, owner, options déploiement).
-  - [ ] Ajouter la validation des entrées (noms, URLs, options obligatoires).
-- [ ] **1.3 Préparer la documentation du template**
-  - [ ] Créer la structure TechDocs du template/projet (`mkdocs.yml`, `docs/`).
-  - [ ] Documenter l’architecture cible et le flux d’utilisation.
+- [x] **1.2 Créer le template Backstage “Platform Engineering”**
+  - [x] Rédiger `template.yaml` (metadata, paramètres, steps, outputs).
+  - [x] Ajouter les paramètres de formulaire nécessaires (provider Git, CI/CD, nom, description, owner, options déploiement).
+  - [x] Ajouter la validation des entrées (noms, URLs, options obligatoires).
+- [x] **1.3 Préparer la documentation du template**
+  - [x] Créer la structure TechDocs du template/projet (`mkdocs.yml`, `docs/`).
+  - [x] Documenter l’architecture cible et le flux d’utilisation.
 
 ### 2) Génération de l’application (microservices Next.js / Express)
 - [ ] **2.1 Paramétrer le choix du fournisseur Git**

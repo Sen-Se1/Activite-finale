@@ -12,6 +12,9 @@ backend:
   # The listener can also be expressed as a single <host>:<port> string. In this case we bind to
   # all interfaces, the most permissive setting. The right value depends on your specific deployment.
   listen: ':7007'
+  # Partagé avec l'hôte : le générateur TechDocs (Docker) monte ce dossier
+  # avec le même chemin et doit pouvoir écrire dans le sous-dossier temporaire.
+  workingDirectory: /tmp/opencode/techdocs
 
   # config options: https://node-postgres.com/apis/client
   database:

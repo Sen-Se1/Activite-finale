@@ -1,9 +1,14 @@
-site_name: Template Platform Engineering
-site_description: Documentation du template Backstage "Platform Engineering"
+site_name: Template Platform Engineering — Documentation
+site_description: >
+  Documentation technique du template Backstage "Platform Engineering" :
+  architecture cible, flux d'utilisation, paramètres, conventions et validation.
 docs_dir: docs
 nav:
   - Accueil: index.md
-  - Architecture: architecture.md
-  - Conventions: conventions.md
+  - Architecture cible: architecture.md
+  - Flux d'utilisation: usage.md
+  - Paramètres et conventions: parameters.md
+  - Conventions de nommage: conventions.md
+  - Validation et dépannage: validation.md
 plugins:
   - techdocs-core

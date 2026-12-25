@@ -40,12 +40,21 @@ if doc:
     for group in spec.get("parameters", []):
         declared.update((group.get("properties") or {}).keys())
     required_params = {
-        "appName", "description", "owner", "gitProvider", "gitOwner",
-        "ciProvider", "environment",
+        "appName", "description", "owner", "gitAuthorEmail",
+        "gitProvider", "gitOwner", "ciProvider", "environment",
+        "gitlabCatalogInfoUrl", "enableSlackNotifications",
     }
     missing = required_params - declared
     if missing:
         fail(f"Paramètres communs manquants : {', '.join(sorted(missing))}")
+    step_ids = {s.get("id") for s in spec.get("steps", [])}
+    required_steps = {"logConfig", "fetch", "publishGithub", "publishGitlabNotice",
+                      "registerGithub", "registerGitlab"}
+    missing_steps = required_steps - step_ids
+    if missing_steps:
+        fail(f"Étapes manquantes : {', '.join(sorted(missing_steps))}")
+    if not spec.get("output"):
+        fail("template.yaml : spec.output manquant")
 
 # 2. Arborescence attendue du skeleton
 expected_dirs = [
@@ -67,12 +76,16 @@ for d in expected_dirs:
 # 3. Fichiers Nunjucks : délimiteurs équilibrés et YAML substitué valide
 example = {
     "appName": "portfolio", "description": "Portfolio Plateforme",
-    "owner": "user:development/guest", "gitProvider": "github",
+    "owner": "user:development/guest", "gitAuthorName": "Sen-Se1",
+    "gitAuthorEmail": "dev@example.com", "gitProvider": "github",
     "gitOwner": "Sen-Se1", "repoName": "portfolio",
-    "repoVisibility": "private", "ciProvider": "github-actions",
+    "repoVisibility": "private",
+    "gitlabCatalogInfoUrl": "https://gitlab.com/Sen-Se1/portfolio/-/blob/main/catalog-info.yaml",
+    "ciProvider": "github-actions",
     "environment": "dev", "domain": "localhost", "harborHost": "harbor.local",
     "imageTag": "1.0.0", "replicas": 1,
-    "slackChannel": "#platform-notifications", "k3sClusterName": "k3s-platform",
+    "slackChannel": "#platform-notifications",
+    "enableSlackNotifications": True, "k3sClusterName": "k3s-platform",
 }
 pattern = re.compile(r"\$\{\{\s*([a-zA-Z0-9_. ]+?)\s*\}\}")
 
@@ -104,9 +117,43 @@ for path in njk_files:
             fail(f"{path.relative_to(root)} : YAML généré invalide : {exc}")
 
 # 4. Documentation et conventions
-for f in ["README.md", "CONVENTIONS.md", "PARAMETERS.md", "docs/mkdocs.yml"]:
+for f in ["README.md", "CONVENTIONS.md", "PARAMETERS.md", "docs/mkdocs.yml",
+          "docs/docs/index.md", "docs/docs/architecture.md", "docs/docs/usage.md",
+          "docs/docs/parameters.md", "docs/docs/conventions.md", "docs/docs/validation.md",
+          "skeleton/mkdocs.yml.njk", "skeleton/docs/index.md.njk",
+          "skeleton/docs/architecture.md.njk", "skeleton/docs/usage.md.njk"]:
     if not (root / f).is_file():
         fail(f"Fichier manquant : {f}")
+
+# 5. TechDocs : nav cohérent et annotation backstage.io/techdocs-ref
+for mkdocs_path, docs_dir, ext in [
+    (root / "docs/mkdocs.yml", root / "docs/docs", ".md"),
+    (root / "skeleton/mkdocs.yml.njk", root / "skeleton/docs", ".md.njk"),
+]:
+    if mkdocs_path.is_file():
+        try:
+            cfg = yaml.safe_load(substitute(mkdocs_path.read_text()))
+            nav = cfg.get("nav", [])
+            if not nav:
+                fail(f"{mkdocs_path.relative_to(root)} : nav vide")
+            for item in nav:
+                for target in (item.values() if isinstance(item, dict) else []):
+                    candidates = [docs_dir / target]
+                    if ext == ".md.njk":
+                        candidates.append(docs_dir / (target + ".njk"))
+                    if not any(p.is_file() for p in candidates):
+                        fail(f"{mkdocs_path.relative_to(root)} : page nav manquante {target}")
+        except Exception as exc:
+            fail(f"{mkdocs_path.relative_to(root)} : YAML invalide : {exc}")
+
+if doc:
+    ref = ((doc.get("metadata") or {}).get("annotations") or {}).get("backstage.io/techdocs-ref", "")
+    if not ref.startswith("dir:"):
+        fail("template.yaml : annotation backstage.io/techdocs-ref 'dir:...' manquante")
+    else:
+        ref_dir = (root / ref[len("dir:"):]).resolve()
+        if not (ref_dir / "mkdocs.yml").is_file():
+            fail(f"template.yaml : pas de mkdocs.yml dans {ref_dir}")
 
 if errors:
     print("ÉCHEC :")

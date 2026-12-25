@@ -18,6 +18,8 @@ metadata:
     - helm
     - argocd
     - ansible
+  annotations:
+    backstage.io/techdocs-ref: dir:./docs
 
 spec:
   # Identité guest active de la stack locale (cohérent avec examples/org.yaml)
@@ -25,34 +27,50 @@ spec:
   type: service
 
   # ---------------------------------------------------------------------------
-  # 1.1 — Paramètres communs (socle). Le formulaire complet et les étapes de
-  # génération (dépôt Git, Ansible, Helm, CI/CD, ...) sont finalisés en 1.2.
+  # FORMULAIRE (1.2)
+  # Validation JSON Schema : required, pattern (noms, emails, URLs), enum,
+  # bornes numériques, additionalProperties: false et règles conditionnelles.
   # ---------------------------------------------------------------------------
   parameters:
     - title: Informations de l'application
+      type: object
       required:
         - appName
         - description
         - owner
+        - gitAuthorEmail
       properties:
         appName:
           title: Nom de l'application
           type: string
-          description: Préfixe de tous les composants générés (kebab-case)
+          description: System Backstage et préfixe de tous les composants générés (kebab-case)
           pattern: '^[a-z][a-z0-9-]{1,30}$'
+          minLength: 2
+          maxLength: 31
         description:
           title: Description
           type: string
-          description: Description du projet et du dépôt
+          description: Description du projet, du dépôt et de la documentation
           minLength: 3
+          maxLength: 300
         owner:
           title: Propriétaire Backstage
           type: string
-          description: Référence d'entité (user:... ou group:...)
+          description: Référence d'entité Backstage (user:... ou group:...)
           default: user:development/guest
           pattern: '^(user|group):[a-z0-9_-]+/[a-z0-9_-]+$'
+        gitAuthorName:
+          title: Auteur des commits (défaut = propriétaire Git)
+          type: string
+          maxLength: 100
+        gitAuthorEmail:
+          title: Email de l'auteur des commits
+          type: string
+          description: Adresse email utilisée pour les commits initiaux du dépôt généré
+          pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
 
-    - title: Dépôt Git et environnement
+    - title: Dépôt Git, CI/CD et environnement
+      type: object
       required:
         - gitProvider
         - gitOwner
@@ -62,15 +80,18 @@ spec:
         gitProvider:
           title: Fournisseur Git
           type: string
-          description: Crée automatiquement le dépôt sur la plateforme choisie
+          description: Plateforme sur laquelle le dépôt est créé automatiquement
           enum:
             - github
             - gitlab
           default: github
         gitOwner:
-          title: Propriétaire Git (utilisateur, organisation ou groupe)
+          title: Propriétaire Git
           type: string
+          description: Utilisateur/organisation GitHub ou groupe/namespace GitLab
           pattern: '^[a-zA-Z0-9._-]+$'
+          minLength: 1
+          maxLength: 100
         repoName:
           title: Nom du dépôt (défaut = nom de l'application)
           type: string
@@ -82,10 +103,20 @@ spec:
             - private
             - public
           default: private
+        gitlabCatalogInfoUrl:
+          title: URL GitLab de catalog-info.yaml (GitLab uniquement)
+          type: string
+          description: >
+            URL du fichier sur la branche main (format /-/blob/main/catalog-info.yaml).
+            Requis uniquement pour GitLab tant que l'action de création de dépôt
+            GitLab n'est pas installée dans le backend (sera automatisé en T2.1).
+          pattern: '^https:\/\/[a-zA-Z0-9.-]+(:[0-9]{2,5})?\/[^\s]+\/-\/blob\/main\/catalog-info\.yaml$'
         ciProvider:
           title: Plateforme CI/CD principale
           type: string
-          description: Les trois pipelines sont générés ; celle-ci est la plateforme active
+          description: >
+            Plateforme active pour les notifications ; les trois pipelines
+            (GitHub Actions, GitLab CI/CD, Jenkins) sont générés.
           enum:
             - github-actions
             - gitlab-ci
@@ -99,17 +130,32 @@ spec:
             - staging
             - prod
           default: dev
+      allOf:
+        - if:
+            properties:
+              gitProvider:
+                const: gitlab
+            required:
+              - gitProvider
+          then:
+            required:
+              - gitlabCatalogInfoUrl
 
-    - title: Plateforme et déploiement
+    - title: Plateforme et options de déploiement
+      type: object
       properties:
         domain:
           title: Domaine de l'Ingress
           type: string
+          description: Ingress <appName>.<domain> (ex. localhost, idp.local)
           default: localhost
+          pattern: '^[a-zA-Z0-9]([a-zA-Z0-9.-]{0,61}[a-zA-Z0-9])?$'
         harborHost:
           title: Hôte du registre Harbor
           type: string
+          description: Hôte ou IP:port du registre d'images privé
           default: harbor.local
+          pattern: '^[a-zA-Z0-9]([a-zA-Z0-9.-]{0,61}[a-zA-Z0-9])?(:[0-9]{2,5})?$'
         imageTag:
           title: Tag d'image initial
           type: string
@@ -126,6 +172,10 @@ spec:
           type: string
           default: '#platform-notifications'
           pattern: '^#[a-z0-9_-]+$'
+        enableSlackNotifications:
+          title: Activer les notifications Slack
+          type: boolean
+          default: true
         k3sClusterName:
           title: Nom du cluster K3S (3 nœuds)
           type: string
@@ -133,11 +183,27 @@ spec:
           pattern: '^[a-z0-9-]+$'
 
   # ---------------------------------------------------------------------------
-  # Étape minimale de validation de l'arborescence (1.1).
-  # Les étapes complètes (publish:github/gitlab, catalog:register, etc.) seront
-  # ajoutées en 1.2 / 2.1.
+  # ÉTAPES (1.2)
+  # Le dépôt GitHub, l'enregistrement catalogue et la structure complète sont
+  # opérationnels ; la création automatique du dépôt GitLab sera branchée en T2.1
+  # dès l'ajout du module Scaffolder GitLab au backend Backstage.
+  # Les étapes Ansible/Helm/CI/CD/observabilité sont alimentées par skeleton/
+  # et complétées dans les tâches T2 → T11.
   # ---------------------------------------------------------------------------
   steps:
+    - id: logConfig
+      name: Récapitulatif de la configuration
+      action: debug:log
+      input:
+        message: |
+          Platform Engineering — ${{ parameters.appName }}
+          Git: ${{ parameters.gitProvider }} (${{ parameters.gitOwner }}/${{ parameters.repoName or parameters.appName }})
+          CI/CD principale: ${{ parameters.ciProvider }}
+          Environnement: ${{ parameters.environment }} | Namespace: ${{ parameters.appName }}-${{ parameters.environment }}
+          Harbor: ${{ parameters.harborHost or 'harbor.local' }}/${{ parameters.appName }}
+          Vault: secret/data/platform/${{ parameters.appName }}/${{ parameters.environment }}
+          Slack: ${{ parameters.slackChannel or '#platform-notifications' }} (activé: ${{ parameters.enableSlackNotifications if parameters.enableSlackNotifications is defined else true }})
+
     - id: fetch
       name: Générer la structure de la plateforme
       action: fetch:template
@@ -148,22 +214,84 @@ spec:
           appName: ${{ parameters.appName }}
           description: ${{ parameters.description }}
           owner: ${{ parameters.owner }}
+          gitAuthorName: ${{ parameters.gitAuthorName or parameters.gitOwner }}
+          gitAuthorEmail: ${{ parameters.gitAuthorEmail }}
           gitProvider: ${{ parameters.gitProvider }}
           gitOwner: ${{ parameters.gitOwner }}
           repoName: ${{ parameters.repoName or parameters.appName }}
-          repoVisibility: ${{ parameters.repoVisibility }}
+          repoVisibility: ${{ parameters.repoVisibility or 'private' }}
+          gitlabCatalogInfoUrl: ${{ parameters.gitlabCatalogInfoUrl }}
           ciProvider: ${{ parameters.ciProvider }}
           environment: ${{ parameters.environment }}
-          domain: ${{ parameters.domain }}
-          harborHost: ${{ parameters.harborHost }}
-          imageTag: ${{ parameters.imageTag }}
-          replicas: ${{ parameters.replicas }}
-          slackChannel: ${{ parameters.slackChannel }}
-          k3sClusterName: ${{ parameters.k3sClusterName }}
+          domain: ${{ parameters.domain or 'localhost' }}
+          harborHost: ${{ parameters.harborHost or 'harbor.local' }}
+          imageTag: ${{ parameters.imageTag or '1.0.0' }}
+          replicas: ${{ parameters.replicas or 1 }}
+          slackChannel: ${{ parameters.slackChannel or '#platform-notifications' }}
+          enableSlackNotifications: ${{ parameters.enableSlackNotifications if parameters.enableSlackNotifications is defined else true }}
+          k3sClusterName: ${{ parameters.k3sClusterName or 'k3s-platform' }}
+
+    - id: publishGithub
+      name: Créer et publier le dépôt GitHub
+      if: ${{ parameters.gitProvider == 'github' }}
+      action: publish:github
+      input:
+        repoUrl: github.com?owner=${{ parameters.gitOwner }}&repo=${{ parameters.repoName or parameters.appName }}
+        description: ${{ parameters.description }}
+        defaultBranch: main
+        repoVisibility: ${{ parameters.repoVisibility }}
+        gitAuthorName: ${{ parameters.gitAuthorName or parameters.gitOwner }}
+        gitAuthorEmail: ${{ parameters.gitAuthorEmail }}
+        topics:
+          - platform-engineering
+          - nextjs
+          - express
+          - k3s
+          - argocd
+        # Connexions Harbor / Vault / SonarQube / Slack injectées via repo.secrets
+        # et repoVariables en T2.1 / T5.5 une fois les credentials provisionnés.
+
+    - id: publishGitlabNotice
+      name: Préparer le dépôt GitLab
+      if: ${{ parameters.gitProvider == 'gitlab' }}
+      action: debug:log
+      input:
+        message: |
+          Dépôt GitLab attendu : https://gitlab.com/${{ parameters.gitOwner }}/${{ parameters.repoName or parameters.appName }}
+          La création automatique du dépôt GitLab sera activée en T2.1 via le module
+          Scaffolder GitLab. Renseigner gitlabCatalogInfoUrl (avec /-/blob/main/catalog-info.yaml)
+          pour enregistrer le catalogue dès maintenant.
+
+    - id: registerGithub
+      name: Enregistrer les composants dans le catalogue Backstage (GitHub)
+      if: ${{ parameters.gitProvider == 'github' }}
+      action: catalog:register
+      input:
+        repoContentsUrl: ${{ steps.publishGithub.output.repoContentsUrl }}
+        catalogInfoPath: /catalog-info.yaml
+
+    - id: registerGitlab
+      name: Enregistrer les composants dans le catalogue Backstage (GitLab)
+      if: ${{ parameters.gitProvider == 'gitlab' }}
+      action: catalog:register
+      input:
+        catalogInfoUrl: ${{ parameters.gitlabCatalogInfoUrl }}
 
   output:
+    links:
+      - title: Dépôt Git généré
+        url: https://${{ parameters.gitProvider }}.com/${{ parameters.gitOwner }}/${{ parameters.repoName or parameters.appName }}
+      - title: Catalogue Backstage
+        icon: catalog
+        entityRef: system:default/${{ parameters.appName }}
     text:
-      - title: Structure générée
+      - title: Plateforme générée
         content: |
-          Structure Platform Engineering générée pour ${{ parameters.appName }}.
-          Les étapes de publication et d'enregistrement au catalogue seront ajoutées en 1.2.
+          Application : ${{ parameters.appName }} (${{ parameters.description }})
+          Propriétaire : ${{ parameters.owner }}
+          Fournisseur Git : ${{ parameters.gitProvider }} | CI/CD : ${{ parameters.ciProvider }}
+          Environnement : ${{ parameters.environment }} | Namespace : ${{ parameters.appName }}-${{ parameters.environment }}
+          Images Harbor : ${{ parameters.harborHost or 'harbor.local' }}/${{ parameters.appName }}/${{ parameters.appName }}-{frontend,backend}:${{ parameters.imageTag or '1.0.0' }}
+          Secrets Vault : secret/data/platform/${{ parameters.appName }}/${{ parameters.environment }}
+          Dashboard Grafana : ${{ parameters.appName }}-${{ parameters.environment }}-overview
+          Notifications Slack : ${{ parameters.slackChannel or '#platform-notifications' }}

@@ -1,0 +1,70 @@
+# Utilisation de la plateforme — ${{ values.appName }}
+
+Guide d'exploitation du dépôt généré pour `${{ values.appName }}` (environnement `${{ values.environment }}`).
+
+## 1. Configuration centrale
+
+Toutes les conventions de nommage sont dans [`platform-config.yaml`](../platform-config.yaml) :
+
+| Clé | Valeur |
+| --- | --- |
+| `kubernetes.namespace` | `${{ values.appName }}-${{ values.environment }}` |
+| `harbor.project` | `${{ values.appName }}` |
+| `harbor.images.frontend` | `${{ values.harborHost }}/${{ values.appName }}/${{ values.appName }}-frontend:${{ values.imageTag }}` |
+| `harbor.images.backend` | `${{ values.harborHost }}/${{ values.appName }}/${{ values.appName }}-backend:${{ values.imageTag }}` |
+| `vault.pathPrefix` | `secret/data/platform/${{ values.appName }}/${{ values.environment }}` |
+| `sonar.projectKeys` | `${{ values.appName }}-frontend`, `${{ values.appName }}-backend` |
+| `observability.grafana.dashboardUid` | `${{ values.appName }}-${{ values.environment }}-overview` |
+
+## 2. Installation de la plateforme (Ansible)
+
+```bash
+cd ansible
+ansible-playbook -i inventories/${{ values.environment }}/hosts.ini playbooks/site.yml \
+  -e @group_vars/all.yml
+```
+
+Rôles attendus : `k3s` (3 nœuds), `argocd`, `jenkins`, `harbor`, `prometheus`, `grafana`, `vault`, `sonarqube`.
+
+## 3. Personnaliser le déploiement (Helm)
+
+Les charts `charts/frontend` et `charts/backend` exposent dans `values.yaml` :
+- `image.repository` / `image.tag` (issues de Harbor) ;
+- `replicaCount` (défaut : `${{ values.replicas }}`) ;
+- `env` (variables d'environnement) ;
+- `service`, `ingress` (`${{ values.appName }}.${{ values.domain }}`), `resources`, probes.
+
+Les valeurs par environnement se trouvent dans `gitops/environments/${{ values.environment }}/`.
+
+## 4. Pipelines CI/CD
+
+Les trois pipelines sont générés dans `ci/` :
+- `ci/github/.github/workflows/` (GitHub Actions) ;
+- `ci/gitlab/.gitlab-ci.yml` (GitLab CI/CD) ;
+- `ci/jenkins/Jenkinsfile` (Jenkins).
+
+Plateforme principale sélectionnée : `${{ values.ciProvider }}`.
+Étapes standardisées : lint → tests unitaires → SonarQube → Snyk / Trivy / Checkov / GitGuardian → build production → push Harbor → mise à jour GitOps → notification Slack (`${{ values.slackChannel }}`, activée : `${{ values.enableSlackNotifications if values.enableSlackNotifications is defined else true }}`).
+
+Les secrets (Harbor, Vault, SonarQube, Slack) sont centralisés dans Vault sous `secret/data/platform/${{ values.appName }}/${{ values.environment }}` et injectés dans les pipelines.
+
+> N'utiliser **jamais** de secrets en clair dans `platform-config.yaml` ou les `values.yaml`.
+
+## 5. GitOps et déploiement
+
+ArgoCD surveille `gitops/apps/` et synchronise automatiquement les Applications `${{ values.appName }}-frontend` et `${{ values.appName }}-backend` vers le namespace `${{ values.appName }}-${{ values.environment }}` du cluster `${{ values.k3sClusterName }}`.
+
+## 6. Observabilité
+
+- **Prometheus** : ServiceMonitor `${{ values.appName }}-frontend` / `${{ values.appName }}-backend`, métriques pods et nœuds.
+- **Grafana** : dashboard `${{ values.appName }}-${{ values.environment }}-overview`, datasource `Prometheus`.
+- **OpenTelemetry** : collecteur `otel-collector.observability.svc.cluster.local:4317`, traces distribuées frontend ↔ backend.
+
+## 7. Vérification finale
+
+```bash
+kubectl -n ${{ values.appName }}-${{ values.environment }} get pods,svc,ingress
+curl -I http://${{ values.appName }}.${{ values.domain }}
+```
+
+Vérifier dans Backstage que `system:default/${{ values.appName }}`, `component:default/${{ values.appName }}-frontend`, `component:default/${{ values.appName }}-backend`, `api:default/${{ values.appName }}-api` et les deux `Resource` sont bien enregistrés, et que la présente TechDocs est publiée.

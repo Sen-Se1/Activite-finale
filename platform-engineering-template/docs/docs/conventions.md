@@ -1,6 +1,6 @@
 # Conventions de nommage (résumé)
 
-Référence complète : [`CONVENTIONS.md`](../../CONVENTIONS.md) et [`PARAMETERS.md`](../../PARAMETERS.md).
+Référence complète : fichiers `CONVENTIONS.md` et `PARAMETERS.md` à la racine du template, ainsi que la page [Paramètres et conventions](parameters.md).
 
 | Famille | Convention | Exemple (`portfolio`, `dev`) |
 | --- | --- | --- |

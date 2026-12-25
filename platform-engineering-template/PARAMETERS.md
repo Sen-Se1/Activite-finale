@@ -4,21 +4,33 @@ Ces paramètres constituent le socle du formulaire `spec.parameters` de `templat
 
 | Paramètre | Type | Obligatoire | Défaut | Validation / valeurs | Usage |
 | --- | --- | --- | --- | --- | --- |
-| `appName` | string | ✅ | — | `^[a-z][a-z0-9-]{1,30}$` | Nom du System, préfixe de tous les composants |
-| `description` | string | ✅ | — | non vide | Description du projet et du dépôt |
+| `appName` | string | ✅ | — | `^[a-z][a-z0-9-]{1,30}$`, 2–31 car. | Nom du System, préfixe de tous les composants |
+| `description` | string | ✅ | — | 3–300 car. | Description du projet et du dépôt |
 | `owner` | string | ✅ | `user:development/guest` | `^(user\|group):[a-z0-9_-]+/[a-z0-9_-]+$` | `spec.owner` Backstage des entités générées |
+| `gitAuthorName` | string | ❌ | `${gitOwner}` | ≤ 100 car. | Auteur des commits initiaux |
+| `gitAuthorEmail` | string | ✅ | — | `^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$` | Email de l’auteur des commits initiaux |
 | `gitProvider` | string | ✅ | `github` | `github` \| `gitlab` | Création du dépôt + intégrations + URL GitOps |
-| `gitOwner` | string | ✅ | — | `^[a-zA-Z0-9._-]+$` | Utilisateur/organisation GitHub ou groupe GitLab |
+| `gitOwner` | string | ✅ | — | `^[a-zA-Z0-9._-]+$`, 1–100 car. | Utilisateur/organisation GitHub ou groupe GitLab |
 | `repoName` | string | ❌ | `${appName}` | `^[a-z][a-z0-9-]{1,30}$` | Nom du dépôt généré (surcharge possible) |
 | `repoVisibility` | string | ❌ | `private` | `public` \| `private` | Visibilité du dépôt créé |
+| `gitlabCatalogInfoUrl` | string | ❌ (✅ si `gitlab`) | — | `^https://<host>(:<port>)/.+/-/blob/main/catalog-info\.yaml$` | URL GitLab du descripteur catalogue (format `/blob/`, T2.1 : création auto) |
 | `ciProvider` | string | ✅ | `github-actions` | `github-actions` \| `gitlab-ci` \| `jenkins` | Plateforme CI/CD principale ; les 3 pipelines sont générés (validation PDF) |
 | `environment` | string | ✅ | `dev` | `dev` \| `staging` \| `prod` | Namespace, valeurs Helm, chemins Vault, dashboard |
-| `domain` | string | ❌ | `localhost` | hostname valide | Ingress `<appName>.<domain>` |
-| `harborHost` | string | ❌ | `harbor.local` | hostname/IP:port | Registre privé des images Docker |
+| `domain` | string | ❌ | `localhost` | hostname (≤ 63 car.) | Ingress `<appName>.<domain>` |
+| `harborHost` | string | ❌ | `harbor.local` | hostname ou `host:port` | Registre privé des images Docker |
 | `imageTag` | string | ❌ | `1.0.0` | `^[0-9]+\.[0-9]+\.[0-9]+$` | Tag initial des images publiées dans Harbor |
 | `replicas` | integer | ❌ | `1` | `1..10` | Nombre de réplicas par défaut (personnalisable dans `values.yaml`) |
 | `slackChannel` | string | ❌ | `#platform-notifications` | `^#[a-z0-9_-]+$` | Notifications CI/CD et ArgoCD |
-| `k3sClusterName` | string | ❌ | `k3s-platform` | `^[a-z0-9-]+$` | Identifiant ducluster K3S 3 nœuds (Ansible) |
+| `enableSlackNotifications` | boolean | ❌ | `true` | `true` \| `false` | Activation des notifications Slack |
+| `k3sClusterName` | string | ❌ | `k3s-platform` | `^[a-z0-9-]+$` | Identifiant du cluster K3S 3 nœuds (Ansible) |
+
+## Règles de validation du formulaire
+
+- Chaque groupe `spec.parameters` déclare `type: object` avec ses propres `required` ; `additionalProperties: false` est volontairement omis car Backstage valide l’objet `values` plat contre chaque groupe du formulaire.
+- `required` impose les options obligatoires par étape du formulaire.
+- `pattern` valide les noms (kebab-case), références d’entités Backstage, emails, hostnames/URLs, tags SemVer et canaux Slack.
+- `enum` + bornes `minLength`/`maxLength`/`minimum`/`maximum` contraignent les choix et valeurs numériques.
+- Une règle conditionnelle `allOf / if / then` impose `gitlabCatalogInfoUrl` lorsque `gitProvider == gitlab` (jusqu’à l’automatisation de la création de dépôt GitLab en T2.1).
 
 ## Variables dérivées (calculées, non saisies)
 

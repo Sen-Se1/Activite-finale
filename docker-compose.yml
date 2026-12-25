@@ -22,6 +22,9 @@ services:
       - "7007:7007"
     env_file:
       - .env
+    # Groupe docker de l'hôte : requis par le générateur TechDocs local (Docker)
+    group_add:
+      - "${DOCKER_GID:-984}"
     volumes:
       - ./app-config.production.yaml:/app/app-config.production.yaml
       - ./portfolio-nextjs-template:/app/portfolio-nextjs-template
@@ -29,6 +32,10 @@ services:
       - ./portfolio-deploy-template:/app/portfolio-deploy-template
       - ./portfolio-release-template:/app/portfolio-release-template
       - ./platform-engineering-template:/app/platform-engineering-template
+      # Doc TechDocs du template montée directement depuis l'hôte (pas de copie figée)
+      - ./platform-engineering-template/docs:/app/platform-engineering-template/docs
+      # Répertoire de travail partagé hôte/conteneur pour le générateur TechDocs (Docker)
+      - /tmp/opencode/techdocs:/tmp/opencode/techdocs
       - /var/run/docker.sock:/var/run/docker.sock
 
 volumes:
