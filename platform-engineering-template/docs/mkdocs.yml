@@ -1,0 +1,9 @@
+site_name: Template Platform Engineering
+site_description: Documentation du template Backstage "Platform Engineering"
+docs_dir: docs
+nav:
+  - Accueil: index.md
+  - Architecture: architecture.md
+  - Conventions: conventions.md
+plugins:
+  - techdocs-core

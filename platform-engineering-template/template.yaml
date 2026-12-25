@@ -1,0 +1,169 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+
+metadata:
+  name: platform-engineering-template
+  title: Platform Engineering (Next.js + Express)
+  description: >
+    Génère une Internal Developer Platform complète pour une application microservices
+    Next.js / Express : dépôt GitHub ou GitLab, catalogue Backstage, TechDocs, Ansible,
+    Helm, CI/CD (GitHub Actions, GitLab CI, Jenkins), sécurité, Harbor, Vault,
+    SonarQube, Prometheus/Grafana/OpenTelemetry et GitOps ArgoCD sur K3S.
+  tags:
+    - platform-engineering
+    - nextjs
+    - express
+    - microservices
+    - k3s
+    - helm
+    - argocd
+    - ansible
+
+spec:
+  # Identité guest active de la stack locale (cohérent avec examples/org.yaml)
+  owner: user:development/guest
+  type: service
+
+  # ---------------------------------------------------------------------------
+  # 1.1 — Paramètres communs (socle). Le formulaire complet et les étapes de
+  # génération (dépôt Git, Ansible, Helm, CI/CD, ...) sont finalisés en 1.2.
+  # ---------------------------------------------------------------------------
+  parameters:
+    - title: Informations de l'application
+      required:
+        - appName
+        - description
+        - owner
+      properties:
+        appName:
+          title: Nom de l'application
+          type: string
+          description: Préfixe de tous les composants générés (kebab-case)
+          pattern: '^[a-z][a-z0-9-]{1,30}$'
+        description:
+          title: Description
+          type: string
+          description: Description du projet et du dépôt
+          minLength: 3
+        owner:
+          title: Propriétaire Backstage
+          type: string
+          description: Référence d'entité (user:... ou group:...)
+          default: user:development/guest
+          pattern: '^(user|group):[a-z0-9_-]+/[a-z0-9_-]+$'
+
+    - title: Dépôt Git et environnement
+      required:
+        - gitProvider
+        - gitOwner
+        - ciProvider
+        - environment
+      properties:
+        gitProvider:
+          title: Fournisseur Git
+          type: string
+          description: Crée automatiquement le dépôt sur la plateforme choisie
+          enum:
+            - github
+            - gitlab
+          default: github
+        gitOwner:
+          title: Propriétaire Git (utilisateur, organisation ou groupe)
+          type: string
+          pattern: '^[a-zA-Z0-9._-]+$'
+        repoName:
+          title: Nom du dépôt (défaut = nom de l'application)
+          type: string
+          pattern: '^[a-z][a-z0-9-]{1,30}$'
+        repoVisibility:
+          title: Visibilité du dépôt
+          type: string
+          enum:
+            - private
+            - public
+          default: private
+        ciProvider:
+          title: Plateforme CI/CD principale
+          type: string
+          description: Les trois pipelines sont générés ; celle-ci est la plateforme active
+          enum:
+            - github-actions
+            - gitlab-ci
+            - jenkins
+          default: github-actions
+        environment:
+          title: Environnement cible
+          type: string
+          enum:
+            - dev
+            - staging
+            - prod
+          default: dev
+
+    - title: Plateforme et déploiement
+      properties:
+        domain:
+          title: Domaine de l'Ingress
+          type: string
+          default: localhost
+        harborHost:
+          title: Hôte du registre Harbor
+          type: string
+          default: harbor.local
+        imageTag:
+          title: Tag d'image initial
+          type: string
+          default: '1.0.0'
+          pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+        replicas:
+          title: Nombre de réplicas par défaut
+          type: integer
+          default: 1
+          minimum: 1
+          maximum: 10
+        slackChannel:
+          title: Canal Slack de notifications
+          type: string
+          default: '#platform-notifications'
+          pattern: '^#[a-z0-9_-]+$'
+        k3sClusterName:
+          title: Nom du cluster K3S (3 nœuds)
+          type: string
+          default: k3s-platform
+          pattern: '^[a-z0-9-]+$'
+
+  # ---------------------------------------------------------------------------
+  # Étape minimale de validation de l'arborescence (1.1).
+  # Les étapes complètes (publish:github/gitlab, catalog:register, etc.) seront
+  # ajoutées en 1.2 / 2.1.
+  # ---------------------------------------------------------------------------
+  steps:
+    - id: fetch
+      name: Générer la structure de la plateforme
+      action: fetch:template
+      input:
+        url: ./skeleton
+        templateFileExtension: .njk
+        values:
+          appName: ${{ parameters.appName }}
+          description: ${{ parameters.description }}
+          owner: ${{ parameters.owner }}
+          gitProvider: ${{ parameters.gitProvider }}
+          gitOwner: ${{ parameters.gitOwner }}
+          repoName: ${{ parameters.repoName or parameters.appName }}
+          repoVisibility: ${{ parameters.repoVisibility }}
+          ciProvider: ${{ parameters.ciProvider }}
+          environment: ${{ parameters.environment }}
+          domain: ${{ parameters.domain }}
+          harborHost: ${{ parameters.harborHost }}
+          imageTag: ${{ parameters.imageTag }}
+          replicas: ${{ parameters.replicas }}
+          slackChannel: ${{ parameters.slackChannel }}
+          k3sClusterName: ${{ parameters.k3sClusterName }}
+
+  output:
+    text:
+      - title: Structure générée
+        content: |
+          Structure Platform Engineering générée pour ${{ parameters.appName }}.
+          Les étapes de publication et d'enregistrement au catalogue seront ajoutées en 1.2.

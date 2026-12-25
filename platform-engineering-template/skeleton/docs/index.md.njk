@@ -1,0 +1,23 @@
+# ${{ values.appName }}
+
+${{ values.description }}
+
+## Vue d'ensemble
+
+- Propriétaire : `${{ values.owner }}`
+- Fournisseur Git : `${{ values.gitProvider }}` (`${{ values.gitOwner }}/${{ values.repoName }}`)
+- CI/CD : `${{ values.ciProvider }}`
+- Environnement : `${{ values.environment }}`
+- Namespace Kubernetes : `${{ values.appName }}-${{ values.environment }}`
+- Registre Harbor : `${{ values.harborHost }}/${{ values.appName }}`
+
+## Composants catalogue Backstage
+
+- `system:default/${{ values.appName }}`
+- `component:default/${{ values.appName }}-frontend`
+- `component:default/${{ values.appName }}-backend`
+- `api:default/${{ values.appName }}-api`
+- `resource:default/${{ values.appName }}-harbor`
+- `resource:default/${{ values.appName }}-vault`
+
+Voir [architecture.md](architecture.md) pour le détail des flux et des choix d'implémentation.

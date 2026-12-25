@@ -1,0 +1,44 @@
+# ${{ values.appName }}
+
+${{ values.description }}
+
+Application microservices générée par le template Backstage **Platform Engineering**.
+
+## Composants
+
+| Composant | Technologie | Dossier | Chart Helm |
+| --- | --- | --- | --- |
+| `${{ values.appName }}-frontend` | Next.js | `apps/frontend` | `charts/frontend` |
+| `${{ values.appName }}-backend` | Express | `apps/backend` | `charts/backend` |
+
+## Plateforme
+
+- **Git** : ${{ values.gitProvider }} (`${{ values.gitOwner }}/${{ values.repoName }}`)
+- **CI/CD principal** : ${{ values.ciProvider }} (pipelines GitHub Actions, GitLab CI et Jenkins générés)
+- **Registre** : Harbor `${{ values.harborHost }}/${{ values.appName }}`
+- **Secrets** : Vault `secret/data/platform/${{ values.appName }}/${{ values.environment }}`
+- **Cluster** : K3S `${{ values.k3sClusterName }}` (3 nœuds), namespace `${{ values.appName }}-${{ values.environment }}`
+- **Déploiement** : ArgoCD (GitOps depuis `gitops/`)
+- **Notifications** : ${{ values.slackChannel }}
+- **Documentation** : TechDocs (`mkdocs.yml`, `docs/`)
+
+## Configuration centrale
+
+Toutes les conventions de nommage sont regroupées dans [`platform-config.yaml`](platform-config.yaml).
+Modifier ce fichier + les `values.yaml` pour personnaliser images, réplicas et variables d'environnement.
+
+## Arborescence
+
+```text
+apps/            # microservices Next.js et Express + Dockerfiles
+ansible/         # installation/configuration K3S et outils plateforme
+charts/          # charts Helm frontend et backend
+ci/              # GitHub Actions, GitLab CI/CD, Jenkinsfile
+gitops/          # Applications ArgoCD et values par environnement
+observability/   # Prometheus, Grafana, OpenTelemetry
+security/        # Snyk, Trivy, Checkov, GitGuardian
+scripts/         # scripts d'exploitation
+docs/            # documentation technique (TechDocs)
+```
+
+> Les sections `T2` à `T13` sont complétées au fil des tâches de l'activité.

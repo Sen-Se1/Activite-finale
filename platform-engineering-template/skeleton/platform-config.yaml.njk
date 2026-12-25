@@ -1,0 +1,81 @@
+# Source de vérité unique des conventions de nommage (T1.1)
+# Généré par le template Backstage "Platform Engineering".
+# Consommé par Ansible, Helm, pipelines CI/CD, GitOps et observabilité.
+
+app:
+  name: ${{ values.appName }}
+  description: ${{ values.description }}
+  owner: ${{ values.owner }}
+  environment: ${{ values.environment }}
+  domain: ${{ values.domain }}
+  k3sClusterName: ${{ values.k3sClusterName }}
+
+git:
+  provider: ${{ values.gitProvider }}
+  owner: ${{ values.gitOwner }}
+  repoName: ${{ values.repoName }}
+  visibility: ${{ values.repoVisibility }}
+  defaultBranch: main
+
+ci:
+  primaryProvider: ${{ values.ciProvider }}
+  generatedPipelines:
+    - github-actions
+    - gitlab-ci
+    - jenkins
+  slackChannel: ${{ values.slackChannel }}
+
+kubernetes:
+  namespace: ${{ values.appName }}-${{ values.environment }}
+  argocdNamespace: argocd
+  components:
+    frontend:
+      name: ${{ values.appName }}-frontend
+      chartPath: charts/frontend
+      servicePort: 3000
+      replicas: ${{ values.replicas }}
+    backend:
+      name: ${{ values.appName }}-backend
+      chartPath: charts/backend
+      servicePort: 4000
+      replicas: ${{ values.replicas }}
+  labels:
+    app.kubernetes.io/part-of: ${{ values.appName }}
+    app.kubernetes.io/environment: ${{ values.environment }}
+    app.kubernetes.io/managed-by: argocd
+
+harbor:
+  host: ${{ values.harborHost }}
+  project: ${{ values.appName }}
+  robotAccount: robot${{ values.appName }}-ci
+  images:
+    frontend: ${{ values.harborHost }}/${{ values.appName }}/${{ values.appName }}-frontend:${{ values.imageTag }}
+    backend: ${{ values.harborHost }}/${{ values.appName }}/${{ values.appName }}-backend:${{ values.imageTag }}
+
+vault:
+  kvMount: secret
+  pathPrefix: secret/data/platform/${{ values.appName }}/${{ values.environment }}
+  paths:
+    frontend: secret/data/platform/${{ values.appName }}/${{ values.environment }}/frontend
+    backend: secret/data/platform/${{ values.appName }}/${{ values.environment }}/backend
+  policyName: ${{ values.appName }}-${{ values.environment }}-policy
+  kubernetesAuthRole: ${{ values.appName }}-${{ values.environment }}
+
+sonar:
+  projectKeys:
+    frontend: ${{ values.appName }}-frontend
+    backend: ${{ values.appName }}-backend
+
+observability:
+  prometheus:
+    serviceMonitors:
+      - ${{ values.appName }}-frontend
+      - ${{ values.appName }}-backend
+  grafana:
+    dashboardUid: ${{ values.appName }}-${{ values.environment }}-overview
+    datasource: Prometheus
+  opentelemetry:
+    collectorEndpoint: http://otel-collector.observability.svc.cluster.local:4317
+
+ingress:
+  frontendHost: ${{ values.appName }}.${{ values.domain }}

@@ -1,0 +1,98 @@
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: ${{ values.appName }}
+  description: ${{ values.description }}
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+    backstage.io/source-location: url:https://${{ values.gitProvider }}.com/${{ values.gitOwner }}/${{ values.repoName }}
+  tags:
+    - platform-engineering
+    - ${{ values.gitProvider }}
+    - ${{ values.ciProvider }}
+spec:
+  owner: ${{ values.owner }}
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ${{ values.appName }}-frontend
+  description: Microservice frontend Next.js de ${{ values.appName }}
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+    backstage.io/source-location: url:https://${{ values.gitProvider }}.com/${{ values.gitOwner }}/${{ values.repoName }}/tree/main/apps/frontend
+  tags:
+    - nextjs
+    - frontend
+spec:
+  type: website
+  lifecycle: experimental
+  owner: ${{ values.owner }}
+  system: ${{ values.appName }}
+  dependsOn:
+    - component:default/${{ values.appName }}-backend
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ${{ values.appName }}-backend
+  description: Microservice backend Express de ${{ values.appName }}
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+    backstage.io/source-location: url:https://${{ values.gitProvider }}.com/${{ values.gitOwner }}/${{ values.repoName }}/tree/main/apps/backend
+  tags:
+    - express
+    - backend
+    - nodejs
+spec:
+  type: service
+  lifecycle: experimental
+  owner: ${{ values.owner }}
+  system: ${{ values.appName }}
+  providesApis:
+    - ${{ values.appName }}-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: ${{ values.appName }}-api
+  description: API REST du backend ${{ values.appName }}
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: ${{ values.owner }}
+  system: ${{ values.appName }}
+  definition: |
+    openapi: 3.0.0
+    info:
+      title: ${{ values.appName }} API
+      version: ${{ values.imageTag }}
+    paths:
+      /health:
+        get:
+          summary: Health check
+          responses:
+            '200':
+              description: OK
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: ${{ values.appName }}-harbor
+  description: Projet Harbor privé ${{ values.appName }} pour les images Docker
+spec:
+  type: docker-registry
+  lifecycle: experimental
+  owner: ${{ values.owner }}
+  system: ${{ values.appName }}
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: ${{ values.appName }}-vault
+  description: Secrets centralisés Vault pour ${{ values.appName }}
+spec:
+  type: vault-secrets
+  lifecycle: experimental
+  owner: ${{ values.owner }}
+  system: ${{ values.appName }}
