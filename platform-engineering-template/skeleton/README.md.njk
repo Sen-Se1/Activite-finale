@@ -22,6 +22,24 @@ Application microservices générée par le template Backstage **Platform Engine
 - **Notifications** : ${{ values.slackChannel }}
 - **Documentation** : TechDocs (`mkdocs.yml`, `docs/`)
 
+## Démarrage local
+
+### Frontend (Next.js)
+```bash
+cd apps/frontend
+cp .env.example .env.local
+npm install
+npm run dev   # http://localhost:3000 (health: /api/health)
+```
+
+### Backend (Express)
+```bash
+cd apps/backend
+cp .env.example .env
+npm install
+npm run dev   # http://localhost:4000 (health: /health, ready: /ready)
+```
+
 ## Configuration centrale
 
 Toutes les conventions de nommage sont regroupées dans [`platform-config.yaml`](platform-config.yaml).
@@ -30,7 +48,9 @@ Modifier ce fichier + les `values.yaml` pour personnaliser images, réplicas et 
 ## Arborescence
 
 ```text
-apps/            # microservices Next.js et Express + Dockerfiles
+apps/
+  frontend/      # Next.js (App Router) + health /api/health + .env.example
+  backend/       # Express + /health + /ready + .env.example
 ansible/         # installation/configuration K3S et outils plateforme
 charts/          # charts Helm frontend et backend
 ci/              # GitHub Actions, GitLab CI/CD, Jenkinsfile

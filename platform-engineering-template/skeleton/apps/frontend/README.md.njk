@@ -1,0 +1,31 @@
+# ${{ values.appName }}-frontend
+
+Frontend **Next.js** (App Router) pour `${{ values.appName }}`.
+
+## Scripts
+
+```bash
+npm ci
+npm run dev      # http://localhost:3000
+npm run lint
+npm test
+npm run build
+npm run start
+```
+
+## Configuration
+
+Copier `.env.example` vers `.env.local` :
+
+- `NEXT_PUBLIC_APP_NAME` : nom affiché
+- `NEXT_PUBLIC_API_URL` : URL du backend Express (ex. `http://localhost:4000`)
+- `PORT` : port d'écoute (défaut 3000)
+
+## Endpoints
+
+- `/` : page d'accueil
+- `/api/health` : healthcheck (JSON `{ status, service, timestamp }`)
+
+## Docker
+
+Image de production multi-stage (voir `Dockerfile`, tâche 2.3) basée sur `next build` en mode `standalone`.
