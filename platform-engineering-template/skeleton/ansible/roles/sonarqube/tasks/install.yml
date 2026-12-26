@@ -2,7 +2,7 @@
 # Installation et configuration de SonarQube sur K3S via Helm (T3.4)
 - name: Ajouter le dépôt Helm SonarQube
   kubernetes.core.helm_repository:
-    name: sonarqube
+    name: sonarsource
     repo_url: "{{ sonarqube_helm_repo_url | default('https://SonarSource.github.io/helm-chart-sonarqube') }}"
   delegate_to: localhost
   become: false

@@ -37,5 +37,7 @@ Les noms de ressources sont dérivés de `appName` et `environment` ; la référ
 | Secrets Vault | `secret/data/platform/${{ values.appName }}/${{ values.environment }}/{frontend,backend}` |
 | Dashboard Grafana | `${{ values.appName }}-${{ values.environment }}-overview` |
 
-> Le détail des implémentations (rôles Ansible, charts, pipelines, instrumentation OTel) est documenté
-> au fur et à mesure des tâches T2 à T13.
+Voir aussi :
+- [Utilisation de la plateforme](usage.md)
+- [Sécurité, Vault et SonarQube](security.md)
+- [Observabilité et GitOps](observability-gitops.md)

@@ -20,49 +20,51 @@ Toutes les conventions de nommage sont dans `platform-config.yaml` :
 
 ```bash
 cd ansible
-ansible-playbook -i inventories/${{ values.environment }}/hosts.ini playbooks/site.yml \
-  -e @group_vars/all.yml
+ansible-galaxy install -r requirements.yml
+
+# Rendu des configurations Jinja2 seul (sans cluster)
+ansible-playbook -i inventories/hosts.ini site.yaml --tags config
+
+# Déploiement complet (cluster K3S 3 nœuds + 7 outils plateforme)
+ansible-playbook -i inventories/hosts.ini site.yaml --ask-vault-pass
+
+# Playbooks modulaires / exécution ciblée
+ansible-playbook -i inventories/hosts.ini playbooks/k3s.yaml
+ansible-playbook -i inventories/hosts.ini playbooks/platform.yaml --tags argocd,harbor
 ```
 
-Rôles attendus : `k3s` (3 nœuds), `argocd`, `jenkins`, `harbor`, `prometheus`, `grafana`, `vault`, `sonarqube`.
+Rôles disponibles : `common`, `k3s` (3 nœuds), `argocd`, `jenkins`, `harbor`, `prometheus`, `grafana`, `vault`, `sonarqube`.
 
 ## 3. Personnaliser le déploiement (Helm)
 
-Les charts `charts/frontend` et `charts/backend` exposent dans `values.yaml` :
+Les charts `charts/frontend` et `charts/backend` exposent dans `values.yaml` (surchargé par `values-dev.yaml`, `values-staging.yaml`, `values-prod.yaml`) :
 - `image.repository` / `image.tag` (issues de Harbor) ;
 - `replicaCount` (défaut : `${{ values.replicas }}`) ;
-- `env` (variables d'environnement) ;
-- `service`, `ingress` (`${{ values.appName }}.${{ values.domain }}`), `resources`, probes.
+- `env` / `envFrom` (variables d'environnement et références ConfigMap/Secret) ;
+- `service`, `ingress` (`${{ values.appName }}.${{ values.domain }}`), `resources`, probes (`/api/health` frontend, `/health` backend).
 
-Les valeurs par environnement se trouvent dans `gitops/environments/${{ values.environment }}/`.
+```bash
+helm lint charts/frontend charts/backend
+helm template ${{ values.appName }}-frontend charts/frontend -f charts/frontend/values.yaml -f charts/frontend/values-${{ values.environment }}.yaml
+helm template ${{ values.appName }}-backend charts/backend -f charts/backend/values.yaml -f charts/backend/values-${{ values.environment }}.yaml
+```
 
 ## 4. Pipelines CI/CD
 
 Les trois pipelines sont générés dans `ci/` :
-- `ci/github/.github/workflows/` (GitHub Actions) ;
+- `ci/github/ci-cd.yml` (GitHub Actions) ;
 - `ci/gitlab/.gitlab-ci.yml` (GitLab CI/CD) ;
 - `ci/jenkins/Jenkinsfile` (Jenkins).
 
 Plateforme principale sélectionnée : `${{ values.ciProvider }}`.
-Étapes standardisées : lint → tests unitaires → SonarQube → Snyk / Trivy / Checkov / GitGuardian → build production → push Harbor → mise à jour GitOps → notification Slack (`${{ values.slackChannel }}`, activée : `${{ values.enableSlackNotifications if values.enableSlackNotifications is defined else true }}`).
+Étapes standardisées : lint → tests unitaires → SonarQube (Quality Gate) → Snyk / Trivy / Checkov / GitGuardian → build production → push Harbor → mise à jour GitOps (`charts/*/values-${{ values.environment }}.yaml`) → notification Slack (`${{ values.slackChannel }}`).
 
-Les secrets (Harbor, Vault, SonarQube, Slack) sont centralisés dans Vault sous `secret/data/platform/${{ values.appName }}/${{ values.environment }}` et injectés dans les pipelines.
+Voir [security.md](security.md) pour les seuils et secrets, et [observability-gitops.md](observability-gitops.md) pour la synchronisation ArgoCD et la supervision.
 
-> N'utiliser **jamais** de secrets en clair dans `platform-config.yaml` ou les `values.yaml`.
-
-## 5. GitOps et déploiement
-
-ArgoCD surveille `gitops/apps/` et synchronise automatiquement les Applications `${{ values.appName }}-frontend` et `${{ values.appName }}-backend` vers le namespace `${{ values.appName }}-${{ values.environment }}` du cluster `${{ values.k3sClusterName }}`.
-
-## 6. Observabilité
-
-- **Prometheus** : ServiceMonitor `${{ values.appName }}-frontend` / `${{ values.appName }}-backend`, métriques pods et nœuds.
-- **Grafana** : dashboard `${{ values.appName }}-${{ values.environment }}-overview`, datasource `Prometheus`.
-- **OpenTelemetry** : collecteur `otel-collector.observability.svc.cluster.local:4317`, traces distribuées frontend ↔ backend.
-
-## 7. Vérification finale
+## 5. Vérification finale
 
 ```bash
+kubectl get applications -n argocd
 kubectl -n ${{ values.appName }}-${{ values.environment }} get pods,svc,ingress
 curl -I http://${{ values.appName }}.${{ values.domain }}
 ```

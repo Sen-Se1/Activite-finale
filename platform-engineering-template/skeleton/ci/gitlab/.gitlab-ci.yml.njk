@@ -141,12 +141,13 @@ deploy_gitops:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
   script:
-    - sed -i "s|tag: .*|tag: \"${IMAGE_TAG}\"|" charts/frontend/values-${ENVIRONMENT}.yaml || true
-    - sed -i "s|tag: .*|tag: \"${IMAGE_TAG}\"|" charts/backend/values-${ENVIRONMENT}.yaml || true
-    - git config user.name "platform-ci"
-    - git config user.email "ci@platform.local"
-    - git add charts/frontend/values-*.yaml charts/backend/values-*.yaml || true
-    - git diff --cached --quiet || (git commit -m "chore(gitops): bump ${APP_NAME} image to ${IMAGE_TAG}" && git push "https://oauth2:${GITOPS_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" HEAD:main)
+    - |
+      sed -i "s|tag: .*|tag: \"${IMAGE_TAG}\"|" charts/frontend/values-${ENVIRONMENT}.yaml || true
+      sed -i "s|tag: .*|tag: \"${IMAGE_TAG}\"|" charts/backend/values-${ENVIRONMENT}.yaml || true
+      git config user.name "platform-ci"
+      git config user.email "ci@platform.local"
+      git add charts/frontend/values-*.yaml charts/backend/values-*.yaml || true
+      git diff --cached --quiet || (git commit -m "chore(gitops): bump ${APP_NAME} image to ${IMAGE_TAG}" && git push "https://oauth2:${GITOPS_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" HEAD:main)
 
 notify_slack:
   stage: notify

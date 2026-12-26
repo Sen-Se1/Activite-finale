@@ -92,6 +92,7 @@ example = {
 pattern = re.compile(r"\$\{\{\s*([a-zA-Z0-9_. ]+?)\s*\}\}")
 
 def substitute(text):
+    text = re.sub(r"\{%-?\s*(raw|endraw)\s*-?%\}", "", text)
     def repl(match):
         expr = match.group(1).strip()
         key = expr.split()[-1] if " or " in expr else expr

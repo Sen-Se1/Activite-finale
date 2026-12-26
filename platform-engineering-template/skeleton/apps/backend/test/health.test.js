@@ -37,3 +37,17 @@ test('GET /ready returns ready', async () => {
     server.close();
   }
 });
+
+test('GET /metrics returns Prometheus text format', async () => {
+  const { server, url } = await listen(createApp());
+  try {
+    const res = await fetch(`${url}/metrics`);
+    const body = await res.text();
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') || '', /text\/plain/);
+    assert.match(body, /app_uptime_seconds/);
+    assert.match(body, /app_health_checks_total/);
+  } finally {
+    server.close();
+  }
+});

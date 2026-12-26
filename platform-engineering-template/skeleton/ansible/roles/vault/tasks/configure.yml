@@ -19,7 +19,7 @@
 
 - name: Créer/mettre à jour la politique ACL applicative Vault
   ansible.builtin.uri:
-    url: "{{ vault_addr }}/v1/sys/policies/acl/{{ vault_policy_name | default(app_name + '-' + app_env + '-policy') }}"
+    url: "{{ vault_addr }}/v1/sys/policies/acl/{{ vault_policy_name | default(app_name + '-' + app_environment + '-policy') }}"
     method: PUT
     headers:
       X-Vault-Token: "{{ vault_token }}"
@@ -47,7 +47,7 @@
 
 - name: Configurer le rôle Kubernetes Auth pour l'application
   ansible.builtin.uri:
-    url: "{{ vault_addr }}/v1/auth/kubernetes/role/{{ vault_k8s_role | default(app_name + '-' + app_env) }}"
+    url: "{{ vault_addr }}/v1/auth/kubernetes/role/{{ vault_k8s_auth_role | default(app_name + '-' + app_environment) }}"
     method: POST
     headers:
       X-Vault-Token: "{{ vault_token }}"
@@ -58,9 +58,9 @@
         - "{{ app_name }}-frontend"
         - "{{ app_name }}-backend"
       bound_service_account_namespaces:
-        - "{{ app_namespace | default(app_name + '-' + app_env) }}"
+        - "{{ app_namespace | default(app_name + '-' + app_environment) }}"
       policies:
-        - "{{ vault_policy_name | default(app_name + '-' + app_env + '-policy') }}"
+        - "{{ vault_policy_name | default(app_name + '-' + app_environment + '-policy') }}"
       ttl: "1h"
     status_code: [204]
   delegate_to: localhost
