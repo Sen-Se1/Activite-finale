@@ -87,14 +87,14 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Créer workflow(s) CI/CD (lint, test, build, scan, image, push, deploy trigger).
   - [x] Configurer secrets/variables (Harbor, SonarQube, Vault, Slack, cluster/GitOps).
   - [x] Publier artefacts/rapports.
-- [ ] **5.3 Pipeline GitLab CI/CD**
-  - [ ] Créer `.gitlab-ci.yml` avec stages standardisés.
-  - [ ] Configurer variables/protected secrets et intégrations.
-  - [ ] Publier artefacts/rapports.
-- [ ] **5.4 Jenkinsfile**
-  - [ ] Créer `Jenkinsfile` déclaratif avec stages équivalents.
-  - [ ] Configurer credentials Jenkins (registry, Sonar, Vault, Slack, Git).
-  - [ ] Publier artefacts/rapports.
+- [x] **5.3 Pipeline GitLab CI/CD**
+  - [x] Créer `.gitlab-ci.yml` avec stages standardisés.
+  - [x] Configurer variables/protected secrets et intégrations.
+  - [x] Publier artefacts/rapports.
+- [x] **5.4 Jenkinsfile**
+  - [x] Créer `Jenkinsfile` déclaratif avec stages équivalents.
+  - [x] Configurer credentials Jenkins (registry, Sonar, Vault, Slack, Git).
+  - [x] Publier artefacts/rapports.
 - [ ] **5.5 Standardisation et connexions**
   - [ ] Aligner les étapes sur les 3 plateformes : qualité, sécurité, build, déploiement.
   - [ ] Configurer connexion Git ↔ CI/CD ↔ Harbor ↔ Kubernetes/ArgoCD.
