@@ -137,13 +137,13 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Permettre l’utilisation des secrets dans Kubernetes (mécanisme choisi et documenté).
 
 ### 9) Analyse qualité du code (SonarQube)
-- [ ] **9.1 Déploiement SonarQube**
-  - [ ] Déployer SonarQube sur la plateforme (rôle Ansible).
-  - [ ] Configurer projet(s), tokens, quality gate.
-- [ ] **9.2 Intégration CI/CD**
-  - [ ] Ajouter étape d’analyse SonarQube dans les 3 pipelines.
-  - [ ] Publier les rapports/résultats de Quality Gate.
-  - [ ] Bloquer la promotion des artefacts si Quality Gate échoue.
+- [x] **9.1 Déploiement SonarQube**
+  - [x] Déployer SonarQube sur la plateforme (rôle Ansible).
+  - [x] Configurer projet(s), tokens, quality gate.
+- [x] **9.2 Intégration CI/CD**
+  - [x] Ajouter étape d’analyse SonarQube dans les 3 pipelines.
+  - [x] Publier les rapports/résultats de Quality Gate.
+  - [x] Bloquer la promotion des artefacts si Quality Gate échoue.
 
 ### 10) Observabilité (Prometheus / Grafana / OpenTelemetry)
 - [ ] **10.1 Prometheus**

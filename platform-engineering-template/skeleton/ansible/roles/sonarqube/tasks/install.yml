@@ -32,3 +32,7 @@
   delegate_to: localhost
   become: false
 
+- name: Configurer les projets et tokens SonarQube via API
+  ansible.builtin.include_tasks: configure.yml
+  when: sonarqube_configure_api | default(false) | bool
+

@@ -1,0 +1,9 @@
+# Configuration SonarQube — ${{ values.appName }}
+sonar.projectKey=${{ values.appName }}
+sonar.projectName=${{ values.appName }}
+sonar.sources=apps/frontend,apps/backend
+sonar.exclusions=**/node_modules/**,**/.next/**,**/coverage/**,**/dist/**
+sonar.sourceEncoding=UTF-8
+sonar.qualitygate.wait=true
+sonar.qualitygate.timeout=300
+
