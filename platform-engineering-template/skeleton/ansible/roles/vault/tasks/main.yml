@@ -30,3 +30,8 @@
   notify: Apply Kubernetes manifest
   vars:
     manifest_definition: "{{ lookup('template', 'policy.hcl.j2') }}"
+
+- name: Installer et configurer Vault sur K3S
+  ansible.builtin.include_tasks: install.yml
+  when: k3s_cluster_ready | default(false) | bool
+  tags: [vault, install]

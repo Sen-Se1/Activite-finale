@@ -52,14 +52,14 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Automatiser installation/configuration du nœud master.
   - [x] Automatiser jointure des workers.
   - [x] Vérifier état du cluster et accès `kubectl`.
-- [ ] **3.4 Rôles outils plateforme**
-  - [ ] Automatiser installation/configuration d’**ArgoCD**.
-  - [ ] Automatiser installation/configuration de **Jenkins**.
-  - [ ] Automatiser installation/configuration d’**Harbor**.
-  - [ ] Automatiser installation/configuration de **Prometheus**.
-  - [ ] Automatiser installation/configuration de **Grafana**.
-  - [ ] Automatiser installation/configuration de **Vault**.
-  - [ ] Automatiser installation/configuration de **SonarQube**.
+- [x] **3.4 Rôles outils plateforme**
+  - [x] Automatiser installation/configuration d’**ArgoCD**.
+  - [x] Automatiser installation/configuration de **Jenkins**.
+  - [x] Automatiser installation/configuration d’**Harbor**.
+  - [x] Automatiser installation/configuration de **Prometheus**.
+  - [x] Automatiser installation/configuration de **Grafana**.
+  - [x] Automatiser installation/configuration de **Vault**.
+  - [x] Automatiser installation/configuration de **SonarQube**.
 - [ ] **3.5 Orchestration**
   - [ ] Créer playbook(s) principal(aux) pour déployer la plateforme complète.
   - [ ] Ajouter tags Ansible pour exécution ciblée par composant.

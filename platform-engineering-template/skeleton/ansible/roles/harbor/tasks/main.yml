@@ -20,3 +20,8 @@
     helm_release_namespace: "{{ harbor_namespace }}"
     helm_values_files:
       - "{{ harbor_config_dir }}/values.yaml"
+
+- name: Installer et configurer Harbor sur K3S
+  ansible.builtin.include_tasks: install.yml
+  when: k3s_cluster_ready | default(false) | bool
+  tags: [harbor, install]

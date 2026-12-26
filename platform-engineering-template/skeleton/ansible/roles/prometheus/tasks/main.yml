@@ -30,3 +30,8 @@
   notify: Apply Kubernetes manifest
   vars:
     manifest_definition: "{{ lookup('template', 'servicemonitor.yaml.j2') }}"
+
+- name: Installer et configurer Prometheus sur K3S
+  ansible.builtin.include_tasks: install.yml
+  when: k3s_cluster_ready | default(false) | bool
+  tags: [prometheus, install]

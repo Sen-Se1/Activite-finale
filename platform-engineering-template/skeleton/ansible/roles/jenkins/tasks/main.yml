@@ -20,3 +20,8 @@
     helm_release_namespace: "{{ jenkins_namespace }}"
     helm_values_files:
       - "{{ jenkins_config_dir }}/values.yaml"
+
+- name: Installer et configurer Jenkins sur K3S
+  ansible.builtin.include_tasks: install.yml
+  when: k3s_cluster_ready | default(false) | bool
+  tags: [jenkins, install]
