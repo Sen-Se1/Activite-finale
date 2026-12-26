@@ -83,10 +83,10 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
 - [x] **5.1 Paramètre de sélection CI/CD dans Backstage**
   - [x] Ajouter le choix de plateforme CI/CD dans le formulaire.
   - [x] Générer les fichiers pipeline selon la sélection (ou générer les 3, selon stratégie retenue).
-- [ ] **5.2 Pipeline GitHub Actions**
-  - [ ] Créer workflow(s) CI/CD (lint, test, build, scan, image, push, deploy trigger).
-  - [ ] Configurer secrets/variables (Harbor, SonarQube, Vault, Slack, cluster/GitOps).
-  - [ ] Publier artefacts/rapports.
+- [x] **5.2 Pipeline GitHub Actions**
+  - [x] Créer workflow(s) CI/CD (lint, test, build, scan, image, push, deploy trigger).
+  - [x] Configurer secrets/variables (Harbor, SonarQube, Vault, Slack, cluster/GitOps).
+  - [x] Publier artefacts/rapports.
 - [ ] **5.3 Pipeline GitLab CI/CD**
   - [ ] Créer `.gitlab-ci.yml` avec stages standardisés.
   - [ ] Configurer variables/protected secrets et intégrations.
