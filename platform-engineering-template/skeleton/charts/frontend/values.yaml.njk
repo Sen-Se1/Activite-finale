@@ -1,0 +1,89 @@
+# Valeurs par défaut du chart frontend (${{ values.appName }})
+replicaCount: ${{ values.replicas }}
+
+image:
+  repository: ${{ values.harborHost }}/${{ values.appName }}/${{ values.appName }}-frontend
+  pullPolicy: IfNotPresent
+  tag: "${{ values.imageTag }}"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: "${{ values.appName }}-frontend"
+
+environment: "${{ values.environment }}"
+partOf: "${{ values.appName }}"
+
+service:
+  type: ClusterIP
+  port: 3000
+  targetPort: 3000
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: ${{ values.appName }}.${{ values.domain }}
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: ${{ values.appName }}-frontend-tls
+  #    hosts:
+  #      - ${{ values.appName }}.${{ values.domain }}
+
+# Variables d'environnement injectées via ConfigMap
+env:
+  NODE_ENV: production
+  PORT: "3000"
+  NEXT_PUBLIC_API_URL: "http://${{ values.appName }}-backend:4000"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.observability.svc.cluster.local:4317"
+
+# Références optionnelles à des ConfigMaps/Secrets existants (ex. Vault / External Secrets)
+envFrom: []
+#  - secretRef:
+#      name: ${{ values.appName }}-frontend-secrets
+
+# Secret géré optionnellement par le chart (désactivé par défaut : préférer Vault)
+secret:
+  enabled: false
+  data: {}
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+livenessProbe:
+  httpGet:
+    path: /api/health
+    port: http
+  initialDelaySeconds: 15
+  periodSeconds: 20
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /api/health
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+podAnnotations: {}
+podSecurityContext:
+  fsGroup: 1001
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1001
+  allowPrivilegeEscalation: false
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+

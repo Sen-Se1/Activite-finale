@@ -66,10 +66,10 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Documenter prérequis et commandes d’exécution.
 
 ### 4) Déploiement Kubernetes avec Helm
-- [ ] **4.1 Chart Helm frontend**
-  - [ ] Créer le chart (Deployment, Service, Ingress/HTTPRoute si prévu, ConfigMap/Secret refs).
-  - [ ] Ajouter `values.yaml` paramétrable (image, tag, replicas, env, resources, ingress).
-  - [ ] Ajouter probes/resources/labels standards.
+- [x] **4.1 Chart Helm frontend**
+  - [x] Créer le chart (Deployment, Service, Ingress/HTTPRoute si prévu, ConfigMap/Secret refs).
+  - [x] Ajouter `values.yaml` paramétrable (image, tag, replicas, env, resources, ingress).
+  - [x] Ajouter probes/resources/labels standards.
 - [ ] **4.2 Chart Helm backend**
   - [ ] Créer le chart (Deployment, Service, ConfigMap/Secret refs).
   - [ ] Ajouter `values.yaml` paramétrable (image, tag, replicas, env, resources, port).

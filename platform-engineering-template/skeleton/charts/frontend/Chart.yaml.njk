@@ -1,0 +1,13 @@
+apiVersion: v2
+name: ${{ values.appName }}-frontend
+description: Chart Helm pour le microservice frontend Next.js (${{ values.appName }})
+type: application
+version: 0.1.0
+appVersion: "${{ values.imageTag }}"
+keywords:
+  - nextjs
+  - frontend
+  - ${{ values.appName }}
+maintainers:
+  - name: ${{ values.owner }}
+
