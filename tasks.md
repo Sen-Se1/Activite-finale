@@ -126,15 +126,15 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Utiliser Harbor comme source d’images dans les charts Helm/values.
 
 ### 8) Gestion des secrets (Vault)
-- [ ] **8.1 Déploiement Vault**
-  - [ ] Déployer HashiCorp Vault (rôle Ansible).
-  - [ ] Initialiser/configurer (auth, policies, secrets engine) de façon automatisée/sécurisée.
-- [ ] **8.2 Centralisation des secrets**
-  - [ ] Définir la structure des secrets applicatifs (dev/stage/prod, frontend/backend).
-  - [ ] Stocker les secrets sensibles (registry, DB, API keys, tokens Slack/Sonar etc.).
-- [ ] **8.3 Intégrations**
-  - [ ] Intégrer Vault aux pipelines CI/CD (récupération secrets à l’exécution).
-  - [ ] Permettre l’utilisation des secrets dans Kubernetes (mécanisme choisi et documenté).
+- [x] **8.1 Déploiement Vault**
+  - [x] Déployer HashiCorp Vault (rôle Ansible).
+  - [x] Initialiser/configurer (auth, policies, secrets engine) de façon automatisée/sécurisée.
+- [x] **8.2 Centralisation des secrets**
+  - [x] Définir la structure des secrets applicatifs (dev/stage/prod, frontend/backend).
+  - [x] Stocker les secrets sensibles (registry, DB, API keys, tokens Slack/Sonar etc.).
+- [x] **8.3 Intégrations**
+  - [x] Intégrer Vault aux pipelines CI/CD (récupération secrets à l’exécution).
+  - [x] Permettre l’utilisation des secrets dans Kubernetes (mécanisme choisi et documenté).
 
 ### 9) Analyse qualité du code (SonarQube)
 - [ ] **9.1 Déploiement SonarQube**

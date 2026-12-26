@@ -47,3 +47,7 @@
   delegate_to: localhost
   become: false
 
+- name: Configurer moteur KV, policies et auth Kubernetes Vault
+  ansible.builtin.include_tasks: configure.yml
+  when: vault_configure_api | default(false) | bool
+
