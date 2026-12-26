@@ -164,20 +164,20 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Documenter l’usage pour l’analyse de performance.
 
 ### 11) GitOps et déploiement continu (ArgoCD + K3S)
-- [ ] **11.1 Manifestes GitOps**
-  - [ ] Générer la structure GitOps (apps/envs/values/manifests).
-  - [ ] Définir les Applications ArgoCD (frontend, backend, éventuellement addons).
-- [ ] **11.2 ArgoCD**
-  - [ ] Configurer ArgoCD pour synchro automatique des environnements Kubernetes.
-  - [ ] Connecter ArgoCD au dépôt Git (GitHub/GitLab).
-  - [ ] Paramétrer stratégie de sync (auto-sync, prune, self-heal selon choix).
-- [ ] **11.3 Déploiement sur K3S**
-  - [ ] Déployer l’application sur le cluster K3S (3 nœuds).
-  - [ ] Vérifier le déploiement frontend/backend et l’exposition des services.
-- [ ] **11.4 Notifications Slack**
-  - [ ] Configurer notifications Slack pour pipelines CI/CD.
-  - [ ] Configurer notifications Slack pour déploiements/sync ArgoCD.
-  - [ ] Tester les notifications (succès/échec).
+- [x] **11.1 Manifestes GitOps**
+  - [x] Générer la structure GitOps (apps/envs/values/manifests).
+  - [x] Définir les Applications ArgoCD (frontend, backend, éventuellement addons).
+- [x] **11.2 ArgoCD**
+  - [x] Configurer ArgoCD pour synchro automatique des environnements Kubernetes.
+  - [x] Connecter ArgoCD au dépôt Git (GitHub/GitLab).
+  - [x] Paramétrer stratégie de sync (auto-sync, prune, self-heal selon choix).
+- [x] **11.3 Déploiement sur K3S**
+  - [x] Déployer l’application sur le cluster K3S (3 nœuds).
+  - [x] Vérifier le déploiement frontend/backend et l’exposition des services.
+- [x] **11.4 Notifications Slack**
+  - [x] Configurer notifications Slack pour pipelines CI/CD.
+  - [x] Configurer notifications Slack pour déploiements/sync ArgoCD.
+  - [x] Tester les notifications (succès/échec).
 
 ### 12) Validation (portfolio + tests bout en bout)
 - [ ] **12.1 Adapter le portfolio en microservices**

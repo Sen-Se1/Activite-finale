@@ -1,0 +1,24 @@
+# GitOps (ArgoCD + K3S) — ${{ values.appName }}
+
+## Structure
+
+- `gitops/apps/frontend-app.yaml` : Application ArgoCD pour `charts/frontend` (`values.yaml` + `values-${{ values.environment }}.yaml`).
+- `gitops/apps/backend-app.yaml` : Application ArgoCD pour `charts/backend` (`values.yaml` + `values-${{ values.environment }}.yaml`).
+- `gitops/environments/argocd-notifications-cm.yaml` : notifications Slack ArgoCD (succès, échec, dégradé).
+
+## Déploiement & vérification sur K3S
+
+```bash
+kubectl apply -f gitops/environments/argocd-notifications-cm.yaml
+kubectl apply -f gitops/apps/
+
+kubectl get applications -n argocd
+kubectl get pods,svc,ingress -n ${{ values.appName }}-${{ values.environment }}
+```
+
+## Stratégie de synchronisation
+
+- `automated.prune: true` : supprime les ressources retirées de Git.
+- `automated.selfHeal: true` : corrige toute dérive manuelle sur le cluster.
+- `CreateNamespace=true` : crée automatiquement `${{ values.appName }}-${{ values.environment }}`.
+

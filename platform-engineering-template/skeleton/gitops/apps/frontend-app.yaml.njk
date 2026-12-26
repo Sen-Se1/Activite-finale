@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ${{ values.appName }}-frontend-${{ values.environment }}
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: ${{ values.appName }}
+    app.kubernetes.io/component: frontend
+    app.kubernetes.io/environment: ${{ values.environment }}
+  annotations:
+    notifications.argoproj.io/subscribe.on-sync-succeeded.slack: "${{ values.slackChannel }}"
+    notifications.argoproj.io/subscribe.on-sync-failed.slack: "${{ values.slackChannel }}"
+    notifications.argoproj.io/subscribe.on-health-degraded.slack: "${{ values.slackChannel }}"
+spec:
+  project: default
+  source:
+    repoURL: https://${{ values.gitHost }}/${{ values.gitOwner }}/${{ values.repoName }}.git
+    targetRevision: main
+    path: charts/frontend
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-${{ values.environment }}.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ${{ values.appName }}-${{ values.environment }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+
