@@ -1,6 +1,8 @@
 ---
-# Playbook principal — T3.1/T3.2 (déploiement complet branché en T3.3 → T3.5)
-# Exécution : ansible-playbook -i inventories/hosts.ini site.yaml --check
+# Playbook principal : déploiement complet de la plateforme (T3.5)
+# Exécution complète : ansible-playbook -i inventories/hosts.ini site.yaml
+# Dry-run config     : ansible-playbook -i inventories/hosts.ini site.yaml --tags config
+# Ciblé par outil    : ansible-playbook -i inventories/hosts.ini site.yaml --tags argocd
 - name: Rendre les configurations Jinja2 des outils sur le contrôleur
   hosts: localhost
   connection: local
@@ -44,3 +46,27 @@
       tags: [common]
     - role: k3s
       tags: [k3s]
+
+- name: Déployer les outils plateforme sur K3S via Helm
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  tags: [platform, tools]
+  vars:
+    k3s_cluster_ready: true
+  roles:
+    - role: harbor
+      tags: [harbor, platform, tools]
+    - role: vault
+      tags: [vault, platform, tools]
+    - role: argocd
+      tags: [argocd, platform, tools]
+    - role: jenkins
+      tags: [jenkins, platform, tools]
+    - role: sonarqube
+      tags: [sonarqube, platform, tools]
+    - role: prometheus
+      tags: [prometheus, observability, platform, tools]
+    - role: grafana
+      tags: [grafana, observability, platform, tools]

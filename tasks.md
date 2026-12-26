@@ -60,10 +60,10 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Automatiser installation/configuration de **Grafana**.
   - [x] Automatiser installation/configuration de **Vault**.
   - [x] Automatiser installation/configuration de **SonarQube**.
-- [ ] **3.5 Orchestration**
-  - [ ] Créer playbook(s) principal(aux) pour déployer la plateforme complète.
-  - [ ] Ajouter tags Ansible pour exécution ciblée par composant.
-  - [ ] Documenter prérequis et commandes d’exécution.
+- [x] **3.5 Orchestration**
+  - [x] Créer playbook(s) principal(aux) pour déployer la plateforme complète.
+  - [x] Ajouter tags Ansible pour exécution ciblée par composant.
+  - [x] Documenter prérequis et commandes d’exécution.
 
 ### 4) Déploiement Kubernetes avec Helm
 - [ ] **4.1 Chart Helm frontend**
