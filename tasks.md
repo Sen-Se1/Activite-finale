@@ -146,22 +146,22 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Bloquer la promotion des artefacts si Quality Gate échoue.
 
 ### 10) Observabilité (Prometheus / Grafana / OpenTelemetry)
-- [ ] **10.1 Prometheus**
-  - [ ] Déployer Prometheus sur K3S.
-  - [ ] Configurer scraping des pods/nœuds et des services app.
-  - [ ] Collecter métriques cluster + métriques frontend/backend.
-- [ ] **10.2 Grafana**
-  - [ ] Déployer Grafana (Helm).
-  - [ ] Configurer datasource Prometheus automatiquement.
-  - [ ] Générer un dashboard Grafana dédié à l’application (frontend/backend/cluster).
-- [ ] **10.3 Instrumentation OpenTelemetry**
-  - [ ] Instrumenter le frontend Next.js avec OpenTelemetry.
-  - [ ] Instrumenter le backend Express avec OpenTelemetry.
-  - [ ] Configurer l’export des traces (collector/backend de traces choisi).
-- [ ] **10.4 Traces distribuées**
-  - [ ] Vérifier la propagation de contexte entre frontend et backend.
-  - [ ] Visualiser les flux de communication et latences.
-  - [ ] Documenter l’usage pour l’analyse de performance.
+- [x] **10.1 Prometheus**
+  - [x] Déployer Prometheus sur K3S.
+  - [x] Configurer scraping des pods/nœuds et des services app.
+  - [x] Collecter métriques cluster + métriques frontend/backend.
+- [x] **10.2 Grafana**
+  - [x] Déployer Grafana (Helm).
+  - [x] Configurer datasource Prometheus automatiquement.
+  - [x] Générer un dashboard Grafana dédié à l’application (frontend/backend/cluster).
+- [x] **10.3 Instrumentation OpenTelemetry**
+  - [x] Instrumenter le frontend Next.js avec OpenTelemetry.
+  - [x] Instrumenter le backend Express avec OpenTelemetry.
+  - [x] Configurer l’export des traces (collector/backend de traces choisi).
+- [x] **10.4 Traces distribuées**
+  - [x] Vérifier la propagation de contexte entre frontend et backend.
+  - [x] Visualiser les flux de communication et latences.
+  - [x] Documenter l’usage pour l’analyse de performance.
 
 ### 11) GitOps et déploiement continu (ArgoCD + K3S)
 - [ ] **11.1 Manifestes GitOps**

@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ${{ values.appName }}-services
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/part-of: ${{ values.appName }}
+    release: prometheus
+spec:
+  namespaceSelector:
+    matchNames:
+      - ${{ values.appName }}-${{ values.environment }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/part-of: ${{ values.appName }}
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+
