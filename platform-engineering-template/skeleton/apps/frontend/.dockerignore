@@ -11,3 +11,12 @@ yarn-error.log*
 coverage
 .DS_Store
 README.md
+
+# CI / tooling / docker
+.gitignore
+.editorconfig
+.github/
+.gitlab-ci.yml
+Dockerfile
+.dockerignore
+tests/

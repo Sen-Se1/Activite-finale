@@ -25,3 +25,13 @@ Copier `.env.example` vers `.env` :
 - `GET /health` : liveness/healthcheck JSON (`status`, `service`, `uptime`, `timestamp`)
 - `GET /ready` : readiness JSON (à enrichir avec les dépendances réelles)
 - `GET /` : métadonnées de service
+
+## Docker
+
+Image de production multi-stage (`node:20-alpine`, `npm ci --omit=dev`, utilisateur non-root `express`,
+`HEALTHCHECK /health`) :
+
+```bash
+docker build -t <harborHost>/<appName>/<appName>-backend:1.0.0 .
+docker run --rm -p 4000:4000 <harborHost>/<appName>/<appName>-backend:1.0.0
+```

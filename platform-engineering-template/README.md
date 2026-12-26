@@ -11,7 +11,8 @@ Template Scaffolder Backstage destiné à générer automatiquement une **Intern
 | 1.3 Documentation technique / TechDocs | ✅ |
 | 2.1 Création automatique du dépôt GitHub/GitLab + tokens/permissions | ✅ |
 | 2.2 Structure applicative Next.js + Express (scripts, santé, config commune) | ✅ |
-| 2.3 → 13 Dockerfiles, Ansible, Helm, CI/CD, sécurité, observabilité, GitOps, validation | ⏳ |
+| 2.3 Conteneurisation (Dockerfiles multi-stage, non-root, `.dockerignore`) | ✅ |
+| 2.4 → 13 Catalogue, Ansible, Helm, CI/CD, sécurité, observabilité, GitOps, validation | ⏳ |
 
 ## Arborescence
 

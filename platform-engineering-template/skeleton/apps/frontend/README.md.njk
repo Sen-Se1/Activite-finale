@@ -28,4 +28,10 @@ Copier `.env.example` vers `.env.local` :
 
 ## Docker
 
-Image de production multi-stage (voir `Dockerfile`, tâche 2.3) basée sur `next build` en mode `standalone`.
+Image de production multi-stage (`node:20-alpine`, utilisateur non-root `nextjs`, `HEALTHCHECK /api/health`)
+basée sur `next build` en mode `standalone` :
+
+```bash
+docker build -t <harborHost>/<appName>/<appName>-frontend:1.0.0 .
+docker run --rm -p 3000:3000 <harborHost>/<appName>/<appName>-frontend:1.0.0
+```
