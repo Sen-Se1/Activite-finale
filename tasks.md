@@ -70,10 +70,10 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Créer le chart (Deployment, Service, Ingress/HTTPRoute si prévu, ConfigMap/Secret refs).
   - [x] Ajouter `values.yaml` paramétrable (image, tag, replicas, env, resources, ingress).
   - [x] Ajouter probes/resources/labels standards.
-- [ ] **4.2 Chart Helm backend**
-  - [ ] Créer le chart (Deployment, Service, ConfigMap/Secret refs).
-  - [ ] Ajouter `values.yaml` paramétrable (image, tag, replicas, env, resources, port).
-  - [ ] Exposer endpoint de santé pour supervision.
+- [x] **4.2 Chart Helm backend**
+  - [x] Créer le chart (Deployment, Service, ConfigMap/Secret refs).
+  - [x] Ajouter `values.yaml` paramétrable (image, tag, replicas, env, resources, port).
+  - [x] Exposer endpoint de santé pour supervision.
 - [ ] **4.3 Compatibilité ArgoCD / GitOps**
   - [ ] S’assurer que les charts sont déployables par ArgoCD (valeurs, chemins, versions).
   - [ ] Prévoir valeurs par environnement (ex. `values-dev.yaml`) si nécessaire.

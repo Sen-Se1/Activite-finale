@@ -1,0 +1,14 @@
+apiVersion: v2
+name: ${{ values.appName }}-backend
+description: Chart Helm pour le microservice backend Express (${{ values.appName }})
+type: application
+version: 0.1.0
+appVersion: "${{ values.imageTag }}"
+keywords:
+  - express
+  - backend
+  - api
+  - ${{ values.appName }}
+maintainers:
+  - name: ${{ values.owner }}
+
