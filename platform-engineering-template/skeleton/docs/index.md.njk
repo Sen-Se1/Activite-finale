@@ -11,13 +11,17 @@ ${{ values.description }}
 - Namespace Kubernetes : `${{ values.appName }}-${{ values.environment }}`
 - Registre Harbor : `${{ values.harborHost }}/${{ values.appName }}`
 
-## Composants catalogue Backstage
+## Catalogue Backstage et TechDocs
 
-- `system:default/${{ values.appName }}`
-- `component:default/${{ values.appName }}-frontend`
-- `component:default/${{ values.appName }}-backend`
-- `api:default/${{ values.appName }}-api`
-- `resource:default/${{ values.appName }}-harbor`
-- `resource:default/${{ values.appName }}-vault`
+Le fichier `catalog-info.yaml` (à la racine du dépôt) est enregistré automatiquement dans Backstage par `catalog:register` après la création du dépôt. Chaque entité porte l'annotation `backstage.io/techdocs-ref` pointant vers la racine du dépôt (`url:https://${{ values.gitHost }}/${{ values.gitOwner }}/${{ values.repoName }}${{ values.gitTreePath }}`), ce qui publie cette documentation dans l'onglet **Docs** de chaque entité.
+
+| Entité | Type | TechDocs / source |
+| --- | --- | --- |
+| `system:default/${{ values.appName }}` | System | `url:.../tree/main` |
+| `component:default/${{ values.appName }}-frontend` | Component (Next.js, namespace `${{ values.appName }}-${{ values.environment }}`) | `url:.../tree/main` |
+| `component:default/${{ values.appName }}-backend` | Component (Express, namespace `${{ values.appName }}-${{ values.environment }}`) | `url:.../tree/main` |
+| `api:default/${{ values.appName }}-api` | API (OpenAPI 3.0 : `/`, `/health`, `/ready`) | `url:.../tree/main` |
+| `resource:default/${{ values.appName }}-harbor` | Resource (docker-registry) | `url:.../tree/main` |
+| `resource:default/${{ values.appName }}-vault` | Resource (vault-secrets) | `url:.../tree/main` |
 
 Voir [architecture.md](architecture.md) pour le détail des flux et [usage.md](usage.md) pour le guide d'exploitation de la plateforme.

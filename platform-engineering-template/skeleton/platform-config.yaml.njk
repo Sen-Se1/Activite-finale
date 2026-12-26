@@ -12,8 +12,11 @@ app:
 
 git:
   provider: ${{ values.gitProvider }}
+  host: ${{ values.gitHost }}
   owner: ${{ values.gitOwner }}
   repoName: ${{ values.repoName }}
+  repoUrl: https://${{ values.gitHost }}/${{ values.gitOwner }}/${{ values.repoName }}
+  docsRef: https://${{ values.gitHost }}/${{ values.gitOwner }}/${{ values.repoName }}${{ values.gitTreePath }}
   visibility: ${{ values.repoVisibility }}
   defaultBranch: main
 

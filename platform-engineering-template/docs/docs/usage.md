@@ -32,9 +32,9 @@ Ce guide décrit le parcours complet, du formulaire Backstage jusqu'au déploiem
 | `publishGithub` | `publish:github` | Crée le dépôt `<gitOwner>/<repoName>`, pousse la branche `main` |
 | `ensureGitlabGroup` | `gitlab:group:ensureExists` | Crée le groupe GitLab si `createGitlabGroup: true` |
 | `publishGitlab` | `publish:gitlab` | Crée le dépôt `<gitlabHost>/<gitOwner>/<repoName>`, pousse `main` |
-| `registerGithub` / `registerGitlab` | `catalog:register` | Enregistre `catalog-info.yaml` dans le catalogue Backstage |
+| `registerGithub` / `registerGitlab` | `catalog:register` | Enregistre automatiquement `/catalog-info.yaml` (toutes les entités) dans le catalogue Backstage |
 
-> Les composants générés sont : un `System` `<appName>`, deux `Component` `<appName>-frontend` et `<appName>-backend`, une `API` `<appName>-api`, et deux `Resource` `<appName>-harbor` / `<appName>-vault`.
+> Les entités générées sont : un `System` `<appName>`, deux `Component` `<appName>-frontend` et `<appName>-backend`, une `API` `<appName>-api` (OpenAPI 3.0), et deux `Resource` `<appName>-harbor` / `<appName>-vault`. Toutes portent `backstage.io/techdocs-ref: url:https://<gitHost>/<gitOwner>/<repoName>[/-]/tree/main`, ce qui lie `mkdocs.yml` + `docs/` à chaque fiche catalogue (GitHub et GitLab, y compris auto-hébergé) ; les deux `Component` portent aussi les annotations Kubernetes (`namespace`, `label-selector`). Les liens de sortie de la tâche pointent vers le System et les deux composants.
 
 ## Étape 3 — Vérifier la génération
 

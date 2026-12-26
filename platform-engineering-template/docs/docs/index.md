@@ -31,6 +31,9 @@ Offrir aux équipes de développement un parcours **libre-service** qui automati
 | 1.2 `template.yaml` (formulaire, validation, steps, outputs) | ✅ |
 | 1.3 Documentation TechDocs du template et du projet généré | ✅ |
 | 2.1 Création automatique du dépôt GitHub/GitLab, tokens et permissions | ✅ |
-| 2.2 → 13 Contenu des artefacts générés et validation bout en bout | ⏳ |
+| 2.2 Structure applicative Next.js + Express | ✅ |
+| 2.3 Conteneurisation (Dockerfiles, `.dockerignore`) | ✅ |
+| 2.4 Catalogue Backstage et liaison TechDocs | ✅ |
+| 2.5 → 13 Artefacts restants et validation bout en bout | ⏳ |
 
 La documentation du **dépôt généré** se trouve dans `skeleton/docs/` (`mkdocs.yml.njk`, `index.md.njk`, `architecture.md.njk`, `usage.md.njk`) et est publiée automatiquement dans TechDocs pour chaque application créée.

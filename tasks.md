@@ -34,10 +34,10 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Créer le `Dockerfile` frontend (build/production).
   - [x] Créer le `Dockerfile` backend (build/production).
   - [x] Ajouter `.dockerignore` et bonnes pratiques (image légère, non-root si possible).
-- [ ] **2.4 Intégration catalogue Backstage**
-  - [ ] Générer les descripteurs `catalog-info.yaml` (System/Component/Resource/API selon besoin).
-  - [ ] Enregistrer automatiquement les composants frontend/backend dans le catalogue.
-  - [ ] Lier la documentation TechDocs aux entités du catalogue.
+- [x] **2.4 Intégration catalogue Backstage**
+  - [x] Générer les descripteurs `catalog-info.yaml` (System/Component/Resource/API selon besoin).
+  - [x] Enregistrer automatiquement les composants frontend/backend dans le catalogue.
+  - [x] Lier la documentation TechDocs aux entités du catalogue.
 
 ### 3) Automatisation plateforme avec Ansible
 - [ ] **3.1 Créer la structure Ansible (bonnes pratiques)**

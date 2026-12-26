@@ -81,6 +81,7 @@ example = {
     "gitOwner": "Sen-Se1", "repoName": "portfolio",
     "repoVisibility": "private",
     "gitlabHost": "gitlab.com", "createGitlabGroup": False,
+    "gitHost": "github.com", "gitTreePath": "/tree/main",
     "ciProvider": "github-actions",
     "environment": "dev", "domain": "localhost", "harborHost": "harbor.local",
     "imageTag": "1.0.0", "replicas": 1,
@@ -154,6 +155,45 @@ if doc:
         ref_dir = (root / ref[len("dir:"):]).resolve()
         if not (ref_dir / "mkdocs.yml").is_file():
             fail(f"template.yaml : pas de mkdocs.yml dans {ref_dir}")
+
+# 6. Catalogue généré (T2.4) : entités, TechDocs, source-location et enregistrement auto
+catalog_path = root / "skeleton/catalog-info.yaml.njk"
+if catalog_path.is_file():
+    entities = list(yaml.safe_load_all(substitute(catalog_path.read_text())))
+    kinds = [e.get("kind") for e in entities if isinstance(e, dict)]
+    expected_kinds = ["System", "Component", "Component", "API", "Resource", "Resource"]
+    if kinds != expected_kinds:
+        fail(f"skeleton/catalog-info.yaml.njk : entités attendues {expected_kinds}, obtenues {kinds}")
+    for e in entities:
+        if not isinstance(e, dict):
+            continue
+        name = (e.get("metadata") or {}).get("name", "<sans nom>")
+        ann = (e.get("metadata") or {}).get("annotations") or {}
+        docs_ref = str(ann.get("backstage.io/techdocs-ref", ""))
+        if not (docs_ref.startswith("url:https://") and docs_ref.endswith("/tree/main")):
+            fail(f"catalog-info.yaml.njk : {name} sans backstage.io/techdocs-ref: url:.../tree/main")
+        if not str(ann.get("backstage.io/source-location", "")).startswith("url:https://"):
+            fail(f"catalog-info.yaml.njk : {name} sans backstage.io/source-location valide")
+    if "values.gitHost" not in catalog_path.read_text() or "values.gitTreePath" not in catalog_path.read_text():
+        fail("catalog-info.yaml.njk : utiliser values.gitHost et values.gitTreePath (GitHub / GitLab auto-hébergé)")
+    if doc:
+        steps = {s.get("id"): s for s in doc["spec"]["steps"]}
+        for step_id in ["registerGithub", "registerGitlab"]:
+            step = steps.get(step_id) or {}
+            if step.get("action") != "catalog:register" or step.get("input", {}).get("catalogInfoPath") != "/catalog-info.yaml":
+                fail(f"template.yaml : étape {step_id} incomplète pour l'enregistrement automatique")
+        outputs = doc["spec"].get("output", {}).get("links", [])
+        entity_refs = [
+            str(link.get("entityRef", "")).replace("${{ parameters.appName }}", example["appName"])
+            for link in outputs
+        ]
+        for ref in ["system:default/portfolio",
+                    "component:default/portfolio-frontend",
+                    "component:default/portfolio-backend"]:
+            if ref not in entity_refs:
+                fail(f"template.yaml : lien de sortie catalogue manquant pour {ref}")
+else:
+    fail("skeleton/catalog-info.yaml.njk manquant")
 
 if errors:
     print("ÉCHEC :")

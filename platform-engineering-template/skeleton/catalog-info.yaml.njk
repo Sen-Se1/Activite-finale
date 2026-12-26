@@ -1,11 +1,15 @@
+# Descripteurs Backstage générés (T2.4)
+# Un seul fichier multi-documents enregistré automatiquement par catalog:register.
+# Toutes les entités pointent vers la racine du dépôt (mkdocs.yml + docs/) via techdocs-ref: url:...
+# (dir:. serait résolu relativement à backstage.io/source-location, qui varie par composant).
 apiVersion: backstage.io/v1alpha1
 kind: System
 metadata:
   name: ${{ values.appName }}
   description: ${{ values.description }}
   annotations:
-    backstage.io/techdocs-ref: dir:.
-    backstage.io/source-location: url:https://${{ values.gitProvider }}.com/${{ values.gitOwner }}/${{ values.repoName }}
+    backstage.io/techdocs-ref: url:https://${{ values.gitHost }}/${{ values.gitOwner }}/${{ values.repoName }}${{ values.gitTreePath }}
+    backstage.io/source-location: url:https://${{ values.gitHost }}/${{ values.gitOwner }}/${{ values.repoName }}
   tags:
     - platform-engineering
     - ${{ values.gitProvider }}
@@ -19,8 +23,10 @@ metadata:
   name: ${{ values.appName }}-frontend
   description: Microservice frontend Next.js de ${{ values.appName }}
   annotations:
-    backstage.io/techdocs-ref: dir:.
-    backstage.io/source-location: url:https://${{ values.gitProvider }}.com/${{ values.gitOwner }}/${{ values.repoName }}/tree/main/apps/frontend
+    backstage.io/techdocs-ref: url:https://${{ values.gitHost }}/${{ values.gitOwner }}/${{ values.repoName }}${{ values.gitTreePath }}
+    backstage.io/source-location: url:https://${{ values.gitHost }}/${{ values.gitOwner }}/${{ values.repoName }}/tree/main/apps/frontend
+    backstage.io/kubernetes-namespace: ${{ values.appName }}-${{ values.environment }}
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/part-of=${{ values.appName }},app.kubernetes.io/component=frontend
   tags:
     - nextjs
     - frontend
@@ -38,8 +44,10 @@ metadata:
   name: ${{ values.appName }}-backend
   description: Microservice backend Express de ${{ values.appName }}
   annotations:
-    backstage.io/techdocs-ref: dir:.
-    backstage.io/source-location: url:https://${{ values.gitProvider }}.com/${{ values.gitOwner }}/${{ values.repoName }}/tree/main/apps/backend
+    backstage.io/techdocs-ref: url:https://${{ values.gitHost }}/${{ values.gitOwner }}/${{ values.repoName }}${{ values.gitTreePath }}
+    backstage.io/source-location: url:https://${{ values.gitHost }}/${{ values.gitOwner }}/${{ values.repoName }}/tree/main/apps/backend
+    backstage.io/kubernetes-namespace: ${{ values.appName }}-${{ values.environment }}
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/part-of=${{ values.appName }},app.kubernetes.io/component=backend
   tags:
     - express
     - backend
@@ -57,6 +65,9 @@ kind: API
 metadata:
   name: ${{ values.appName }}-api
   description: API REST du backend ${{ values.appName }}
+  annotations:
+    backstage.io/techdocs-ref: url:https://${{ values.gitHost }}/${{ values.gitOwner }}/${{ values.repoName }}${{ values.gitTreePath }}
+    backstage.io/source-location: url:https://${{ values.gitHost }}/${{ values.gitOwner }}/${{ values.repoName }}/tree/main/apps/backend
 spec:
   type: openapi
   lifecycle: experimental
@@ -67,19 +78,59 @@ spec:
     info:
       title: ${{ values.appName }} API
       version: ${{ values.imageTag }}
+      description: API REST exposée par le microservice Express ${{ values.appName }}-backend
     paths:
+      /:
+        get:
+          summary: Métadonnées du service
+          responses:
+            '200':
+              description: Service actif
       /health:
         get:
-          summary: Health check
+          summary: Liveness / healthcheck
           responses:
             '200':
               description: OK
+              content:
+                application/json:
+                  schema:
+                    $ref: '#/components/schemas/Health'
+      /ready:
+        get:
+          summary: Readiness check
+          responses:
+            '200':
+              description: Prêt à servir le trafic
+            '503':
+              description: Démarrage en cours
+    components:
+      schemas:
+        Health:
+          type: object
+          properties:
+            status:
+              type: string
+              example: ok
+            service:
+              type: string
+            uptime:
+              type: number
+            timestamp:
+              type: string
+              format: date-time
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
   name: ${{ values.appName }}-harbor
   description: Projet Harbor privé ${{ values.appName }} pour les images Docker
+  annotations:
+    backstage.io/techdocs-ref: url:https://${{ values.gitHost }}/${{ values.gitOwner }}/${{ values.repoName }}${{ values.gitTreePath }}
+    backstage.io/source-location: url:https://${{ values.gitHost }}/${{ values.gitOwner }}/${{ values.repoName }}
+  tags:
+    - harbor
+    - registry
 spec:
   type: docker-registry
   lifecycle: experimental
@@ -91,6 +142,12 @@ kind: Resource
 metadata:
   name: ${{ values.appName }}-vault
   description: Secrets centralisés Vault pour ${{ values.appName }}
+  annotations:
+    backstage.io/techdocs-ref: url:https://${{ values.gitHost }}/${{ values.gitOwner }}/${{ values.repoName }}${{ values.gitTreePath }}
+    backstage.io/source-location: url:https://${{ values.gitHost }}/${{ values.gitOwner }}/${{ values.repoName }}
+  tags:
+    - vault
+    - secrets
 spec:
   type: vault-secrets
   lifecycle: experimental

@@ -209,6 +209,8 @@ spec:
           gitAuthorName: ${{ parameters.gitAuthorName or parameters.gitOwner }}
           gitAuthorEmail: ${{ parameters.gitAuthorEmail }}
           gitProvider: ${{ parameters.gitProvider }}
+          gitHost: ${{ parameters.gitProvider == 'gitlab' and (parameters.gitlabHost or 'gitlab.com') or 'github.com' }}
+          gitTreePath: ${{ parameters.gitProvider == 'gitlab' and '/-/tree/main' or '/tree/main' }}
           gitOwner: ${{ parameters.gitOwner }}
           repoName: ${{ parameters.repoName or parameters.appName }}
           repoVisibility: ${{ parameters.repoVisibility or 'private' }}
@@ -294,9 +296,15 @@ spec:
     links:
       - title: Dépôt Git généré
         url: https://${{ parameters.gitProvider == 'gitlab' and (parameters.gitlabHost or 'gitlab.com') or 'github.com' }}/${{ parameters.gitOwner }}/${{ parameters.repoName or parameters.appName }}
-      - title: Catalogue Backstage
+      - title: Système dans le catalogue Backstage
         icon: catalog
         entityRef: system:default/${{ parameters.appName }}
+      - title: Composant Frontend (catalogue / TechDocs)
+        icon: catalog
+        entityRef: component:default/${{ parameters.appName }}-frontend
+      - title: Composant Backend (catalogue / TechDocs)
+        icon: catalog
+        entityRef: component:default/${{ parameters.appName }}-backend
     text:
       - title: Plateforme générée
         content: |

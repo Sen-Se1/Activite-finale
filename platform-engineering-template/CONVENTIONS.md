@@ -26,8 +26,10 @@ Toutes les valeurs sont dérivées de `appName` et `environment` afin de garanti
 | Location (GitOps) | `<appName>-gitops` | `portfolio-gitops` |
 
 - `spec.owner` : valeur du paramètre `owner` (par défaut `user:development/guest` pour correspondre à l’identité guest active).
-- `annotations.backstage.io/techdocs-ref` : `dir:.` (docs à la racine du dépôt généré).
-- `annotations.backstage.io/source-location` : URL du dépôt généré.
+- `annotations.backstage.io/techdocs-ref` : `url:https://<gitHost>/<gitOwner>/<repoName>/tree/main` (ou `/-/tree/main` pour GitLab) sur **toutes** les entités. Une référence `url:` absolue est utilisée car `dir:.` serait résolu relativement à `backstage.io/source-location` (qui pointe vers `apps/frontend` ou `apps/backend` pour les composants) et ne trouverait pas `mkdocs.yml` à la racine.
+- `annotations.backstage.io/source-location` : `url:https://<gitHost>/<gitOwner>/<repoName>` (ou `/tree/main/apps/<component>`), avec `gitHost` dérivé de `gitProvider` (`github.com` ou `gitlabHost`).
+- `annotations.backstage.io/kubernetes-namespace` et `backstage.io/kubernetes-label-selector` sur les deux `Component` pour les relier aux workloads K3S du namespace `<appName>-<environment>`.
+- Enregistrement automatique : `catalog:register` (`/catalog-info.yaml`) après `publish:github` ou `publish:gitlab`.
 
 ## 3. Dépôt Git et branches
 
