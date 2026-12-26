@@ -1,0 +1,8 @@
+{
+  "name": "backstage-extensions",
+  "private": true,
+  "description": "Modules Backstage supplémentaires montés dans l'image officielle (sans rebuild).",
+  "dependencies": {
+    "@backstage/plugin-scaffolder-backend-module-gitlab": "0.12.0"
+  }
+}
