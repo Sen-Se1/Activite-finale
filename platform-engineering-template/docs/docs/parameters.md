@@ -20,7 +20,8 @@ Référence complète : fichier `PARAMETERS.md` à la racine du template (voir a
 | `gitOwner` | ✅ | — | `^[a-zA-Z0-9._-]+$`, 1–100 car. |
 | `repoName` | ❌ | `appName` | `^[a-z][a-z0-9-]{1,30}$` |
 | `repoVisibility` | ❌ | `private` | `private` \| `public` |
-| `gitlabCatalogInfoUrl` | ❌ (✅ si `gitlab`) | — | URL `https://.../-/blob/main/catalog-info.yaml` |
+| `gitlabHost` | ❌ | `gitlab.com` | hostname ou `host:port` |
+| `createGitlabGroup` | ❌ | `false` | booléen |
 | `ciProvider` | ✅ | `github-actions` | `github-actions` \| `gitlab-ci` \| `jenkins` |
 | `environment` | ✅ | `dev` | `dev` \| `staging` \| `prod` |
 
@@ -39,7 +40,7 @@ Référence complète : fichier `PARAMETERS.md` à la racine du template (voir a
 
 - `required` par groupe : options obligatoires vérifiées avant le lancement de la tâche.
 - `pattern`, `enum`, `minLength`, `maxLength`, `minimum`, `maximum` : contrôle des noms, emails, URLs, hostnames, tags de version, canaux et bornes.
-- `allOf / if / then` : `gitlabCatalogInfoUrl` devient obligatoire dès que `gitProvider == gitlab` (le temps que la création automatique du dépôt GitLab soit branchée en T2.1).
+- Conditions `if` sur les steps : `publish:github` / `registerGithub` si `gitProvider == github`, `publish:gitlab` / `registerGitlab` si `gitProvider == gitlab`, `gitlab:group:ensureExists` si `createGitlabGroup == true`.
 - `additionalProperties: false` est volontairement omis : Backstage valide l'objet `values` plat contre chaque groupe du formulaire.
 
 ## Variables dérivées
@@ -61,6 +62,7 @@ Ces valeurs sont matérialisées dans `platform-config.yaml` du dépôt génér�
 | Variable | Usage |
 | --- | --- |
 | `GITHUB_TOKEN` | Création de dépôt, push, dispatch GitHub Actions (`repo`, `workflow`) |
-| `GITLAB_TOKEN` | Création de dépôt, pipelines GitLab CI (`api`) — T2.1 |
+| `GITLAB_TOKEN` | Création de groupe/dépôt, push, GitLab CI (`api`) |
+| `GITLAB_HOST` | Hôte GitLab de l'intégration (`gitlab.com` par défaut) |
 
 Les identifiants Harbor, Vault, SonarQube et Slack ne sont jamais saisis dans le formulaire : ils sont centralisés dans Vault.

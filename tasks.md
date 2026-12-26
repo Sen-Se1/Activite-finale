@@ -22,10 +22,10 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Documenter l’architecture cible et le flux d’utilisation.
 
 ### 2) Génération de l’application (microservices Next.js / Express)
-- [ ] **2.1 Paramétrer le choix du fournisseur Git**
-  - [ ] Ajouter le choix `GitHub` ou `GitLab` dans le formulaire Backstage.
-  - [ ] Configurer l’action de création automatique du dépôt selon le choix.
-  - [ ] Configurer les permissions/variables nécessaires (tokens, org/group, visibilité).
+- [x] **2.1 Paramétrer le choix du fournisseur Git**
+  - [x] Ajouter le choix `GitHub` ou `GitLab` dans le formulaire Backstage.
+  - [x] Configurer l’action de création automatique du dépôt selon le choix.
+  - [x] Configurer les permissions/variables nécessaires (tokens, org/group, visibilité).
 - [ ] **2.2 Générer la structure applicative**
   - [ ] Générer le microservice `frontend` Next.js (structure de base, scripts, config).
   - [ ] Générer le microservice `backend` Express (structure de base, routes santé, scripts, config).

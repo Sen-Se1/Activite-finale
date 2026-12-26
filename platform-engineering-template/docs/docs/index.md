@@ -30,6 +30,7 @@ Offrir aux équipes de développement un parcours **libre-service** qui automati
 | 1.1 Structure, conventions, paramètres communs | ✅ |
 | 1.2 `template.yaml` (formulaire, validation, steps, outputs) | ✅ |
 | 1.3 Documentation TechDocs du template et du projet généré | ✅ |
-| 2 → 13 Contenu des artefacts générés et validation bout en bout | ⏳ |
+| 2.1 Création automatique du dépôt GitHub/GitLab, tokens et permissions | ✅ |
+| 2.2 → 13 Contenu des artefacts générés et validation bout en bout | ⏳ |
 
 La documentation du **dépôt généré** se trouve dans `skeleton/docs/` (`mkdocs.yml.njk`, `index.md.njk`, `architecture.md.njk`, `usage.md.njk`) et est publiée automatiquement dans TechDocs pour chaque application créée.

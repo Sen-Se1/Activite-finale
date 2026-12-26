@@ -27,10 +27,9 @@ services:
       - "${DOCKER_GID:-984}"
     volumes:
       - ./app-config.production.yaml:/app/app-config.production.yaml
-      - ./portfolio-nextjs-template:/app/portfolio-nextjs-template
-      - ./portfolio-docker-publish-template:/app/portfolio-docker-publish-template
-      - ./portfolio-deploy-template:/app/portfolio-deploy-template
-      - ./portfolio-release-template:/app/portfolio-release-template
+      # Backend étendu : active le module Scaffolder GitLab (publish:gitlab)
+      - ./backstage-extensions/backend-index.cjs.js:/app/packages/backend/dist/index.cjs.js
+      - ./backstage-extensions/node_modules:/app/backstage-extensions/node_modules
       - ./platform-engineering-template:/app/platform-engineering-template
       # Doc TechDocs du template montée directement depuis l'hôte (pas de copie figée)
       - ./platform-engineering-template/docs:/app/platform-engineering-template/docs

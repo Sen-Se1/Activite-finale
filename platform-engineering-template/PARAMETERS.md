@@ -13,7 +13,8 @@ Ces paramètres constituent le socle du formulaire `spec.parameters` de `templat
 | `gitOwner` | string | ✅ | — | `^[a-zA-Z0-9._-]+$`, 1–100 car. | Utilisateur/organisation GitHub ou groupe GitLab |
 | `repoName` | string | ❌ | `${appName}` | `^[a-z][a-z0-9-]{1,30}$` | Nom du dépôt généré (surcharge possible) |
 | `repoVisibility` | string | ❌ | `private` | `public` \| `private` | Visibilité du dépôt créé |
-| `gitlabCatalogInfoUrl` | string | ❌ (✅ si `gitlab`) | — | `^https://<host>(:<port>)/.+/-/blob/main/catalog-info\.yaml$` | URL GitLab du descripteur catalogue (format `/blob/`, T2.1 : création auto) |
+| `gitlabHost` | string | ❌ | `gitlab.com` | hostname ou `host:port` | Hôte GitLab pour `publish:gitlab` et le lien dépôt |
+| `createGitlabGroup` | boolean | ❌ | `false` | `true` \| `false` | Crée le groupe GitLab via `gitlab:group:ensureExists` avant le dépôt |
 | `ciProvider` | string | ✅ | `github-actions` | `github-actions` \| `gitlab-ci` \| `jenkins` | Plateforme CI/CD principale ; les 3 pipelines sont générés (validation PDF) |
 | `environment` | string | ✅ | `dev` | `dev` \| `staging` \| `prod` | Namespace, valeurs Helm, chemins Vault, dashboard |
 | `domain` | string | ❌ | `localhost` | hostname (≤ 63 car.) | Ingress `<appName>.<domain>` |
@@ -30,7 +31,7 @@ Ces paramètres constituent le socle du formulaire `spec.parameters` de `templat
 - `required` impose les options obligatoires par étape du formulaire.
 - `pattern` valide les noms (kebab-case), références d’entités Backstage, emails, hostnames/URLs, tags SemVer et canaux Slack.
 - `enum` + bornes `minLength`/`maxLength`/`minimum`/`maximum` contraignent les choix et valeurs numériques.
-- Une règle conditionnelle `allOf / if / then` impose `gitlabCatalogInfoUrl` lorsque `gitProvider == gitlab` (jusqu’à l’automatisation de la création de dépôt GitLab en T2.1).
+- Les étapes `publish:github` / `publish:gitlab`, `ensureGitlabGroup` et `registerGithub` / `registerGitlab` sont sélectionnées par `if` selon `gitProvider` et `createGitlabGroup`.
 
 ## Variables dérivées (calculées, non saisies)
 
@@ -53,7 +54,8 @@ Ces paramètres constituent le socle du formulaire `spec.parameters` de `templat
 | Variable | Rôle |
 | --- | --- |
 | `GITHUB_TOKEN` | Création de dépôt, push, dispatch GitHub Actions (scopes `repo`, `workflow`) |
-| `GITLAB_TOKEN` | Création de dépôt et pipelines GitLab CI/CD (scope `api`) |
+| `GITLAB_TOKEN` | Création de groupe/dépôt, push et pipelines GitLab CI/CD (scope `api`) |
+| `GITLAB_HOST` | Hôte GitLab de l'intégration (`gitlab.com` par défaut) |
 | `BACKSTAGE_BASE_URL` | URL de l’instance Backstage pour les liens catalogue |
 
 > Les identifiants Harbor, Vault, SonarQube et Slack ne sont **pas** saisis dans le formulaire : ils sont centralisés dans Vault et injectés dans les pipelines CI/CD.

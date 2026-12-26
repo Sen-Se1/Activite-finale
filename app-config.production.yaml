@@ -60,22 +60,6 @@ catalog:
       rules:
         - allow: [User, Group]
     - type: file
-      target: ./portfolio-nextjs-template/template.yaml
-      rules:
-        - allow: [Template]
-    - type: file
-      target: ./portfolio-docker-publish-template/template.yaml
-      rules:
-        - allow: [Template]
-    - type: file
-      target: ./portfolio-deploy-template/template.yaml
-      rules:
-        - allow: [Template]
-    - type: file
-      target: ./portfolio-release-template/template.yaml
-      rules:
-        - allow: [Template]
-    - type: file
       target: ./platform-engineering-template/template.yaml
       rules:
         - allow: [Template]
@@ -84,3 +68,7 @@ integrations:
   github:
     - host: github.com
       token: ${GITHUB_TOKEN}
+  gitlab:
+    - host: ${GITLAB_HOST:-gitlab.com}
+      # Remplacer par un PAT GitLab (scope api) dans .env avant d'utiliser gitProvider=gitlab
+      token: ${GITLAB_TOKEN:-not-configured}

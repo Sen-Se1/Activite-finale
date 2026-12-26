@@ -24,7 +24,7 @@ docker exec backstage-postgres psql -U backstage -d backstage_plugin_catalog \
 
 ## Tester la validation du formulaire (dry-run)
 
-Le formulaire peut être testé sans créer de ressources externes avec `gitProvider: gitlab` (aucune action d'écran externe tant que le module GitLab n'est pas branché) :
+La validation du formulaire (avant exécution des steps) se teste en soumettant des valeurs invalides ou via le schéma JSON ; les actions `publish:github` et `publish:gitlab` créent réellement un dépôt :
 
 ```bash
 curl -s -X POST http://localhost:7007/api/scaffolder/v2/tasks \
@@ -39,22 +39,23 @@ curl -s -X POST http://localhost:7007/api/scaffolder/v2/tasks \
       "gitAuthorEmail": "dev@example.com",
       "gitProvider": "gitlab",
       "gitOwner": "Sen-Se1",
-      "gitlabCatalogInfoUrl": "https://gitlab.com/Sen-Se1/portfolio-platform/-/blob/main/catalog-info.yaml",
+      "gitlabHost": "gitlab.com",
       "ciProvider": "gitlab-ci",
       "environment": "dev"
     }
   }'
 ```
 
-> **Attention (Backstage 1.55.2)** : `publish:github` appelle l'API GitHub même avec `dryRun: true`. Ne pas utiliser de nom de dépôt libre avec `gitProvider: github` lors d'un test dry-run.
+> **Attention (Backstage 1.55.2)** : `publish:github` et `publish:gitlab` appellent les API externes même avec `dryRun: true`. Ne pas utiliser de nom de dépôt libre lors d'un test dry-run.
 
 ## Erreurs courantes
 
 | Symptôme | Cause probable | Correction |
 | --- | --- | --- |
 | `file /app/platform-engineering-template/template.yaml does not exist` | Location lue avant la disponibilité du bind mount au démarrage | `POST /api/catalog/refresh` avec `{"entityRef":"template:default/platform-engineering-template"}` ; vérifier le montage dans `docker-compose.yml` |
-| `requires property "gitlabCatalogInfoUrl"` | `gitProvider: gitlab` sans URL de catalogue | Fournir `gitlabCatalogInfoUrl` (format `/-/blob/main/catalog-info.yaml`) ou attendre l'automatisation T2.1 |
-| `Url path must include /blob/` | URL GitLab `/-/raw/...` passée à `catalog:register` | Utiliser l'URL `/-/blob/main/catalog-info.yaml` (gérée par `catalogInfoUrl`) |
+| `No matching integration configuration for host ...` | `gitlabHost` absent de `integrations.gitlab` | Ajouter l'hôte dans `app-config.production.yaml` et son `GITLAB_TOKEN` dans `.env` |
+| `Invalid type in config for key 'integrations.gitlab[0].token' ... got empty-string` | `GITLAB_TOKEN` vide | Laisser le fallback `not-configured` ou renseigner un PAT valide (scope `api`) |
+| `The namespace ... is not found or the user doesn't have permissions` | Groupe GitLab inexistant | Cocher `createGitlabGroup` (`gitlab:group:ensureExists`) ou créer le groupe au préalable |
 | `does not match pattern "^[a-z][a-z0-9-]{1,30}$"` | Majuscule, underscore ou nom trop long | Utiliser un nom kebab-case commençant par une lettre |
 | `is not allowed to have the additional property ...` | `additionalProperties: false` sur un groupe de formulaire multi-étapes | Vérifier que la propriété n'a pas été réintroduite dans `template.yaml` |
 | `Repository creation failed: name already exists` | Le dépôt `<gitOwner>/<repoName>` existe déjà | Choisir un autre `repoName` ou supprimer le dépôt existant |

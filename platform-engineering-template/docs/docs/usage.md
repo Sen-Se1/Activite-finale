@@ -6,7 +6,7 @@ Ce guide décrit le parcours complet, du formulaire Backstage jusqu'au déploiem
 
 - Instance Backstage opérationnelle (`http://localhost:7007`) avec le template enregistré dans `app-config.production.yaml`.
 - Pour GitHub : `GITHUB_TOKEN` avec scopes `repo` et `workflow`, configuré dans `.env`.
-- Pour GitLab : `GITLAB_TOKEN` (scope `api`) et module Scaffolder GitLab activé dans le backend (automatisé en T2.1).
+- Pour GitLab : `GITLAB_TOKEN` (scope `api`) et `GITLAB_HOST` dans `.env` ; le module Scaffolder GitLab est activé dans le backend (`backstage-extensions/`).
 - Un cluster K3S de 3 nœuds préparé par Ansible pour le déploiement final (T3 / T11).
 
 ## Étape 1 — Lancer le template depuis Backstage
@@ -17,7 +17,7 @@ Ce guide décrit le parcours complet, du formulaire Backstage jusqu'au déploiem
    - `description` : description de l'application ;
    - `owner` : `user:development/guest` (ou `group:...`) ;
    - `gitAuthorEmail` : auteur des commits initiaux ;
-   - `gitProvider` : `github` ou `gitlab`, puis `gitOwner` ;
+   - `gitProvider` : `github` ou `gitlab`, puis `gitOwner` (et `gitlabHost`, `createGitlabGroup` si GitLab) ;
    - `ciProvider` : `github-actions`, `gitlab-ci` ou `jenkins` ;
    - `environment` : `dev`, `staging` ou `prod` ;
    - options : `domain`, `harborHost`, `imageTag`, `replicas`, `slackChannel`, `enableSlackNotifications`, `k3sClusterName`.
@@ -30,7 +30,8 @@ Ce guide décrit le parcours complet, du formulaire Backstage jusqu'au déploiem
 | `logConfig` | `debug:log` | Récapitulatif de la configuration choisie |
 | `fetch` | `fetch:template` | Rend `skeleton/` avec Nunjucks (`.njk`) dans le workspace : `catalog-info.yaml`, `platform-config.yaml`, `README.md`, `mkdocs.yml`, `docs/`, et les dossiers `apps/`, `ansible/`, `charts/`, `ci/`, `gitops/`, `observability/`, `security/`, `scripts/` |
 | `publishGithub` | `publish:github` | Crée le dépôt `<gitOwner>/<repoName>`, pousse la branche `main` |
-| `publishGitlabNotice` | `debug:log` | Indique le dépôt GitLab attendu jusqu'à l'activation du module GitLab (T2.1) |
+| `ensureGitlabGroup` | `gitlab:group:ensureExists` | Crée le groupe GitLab si `createGitlabGroup: true` |
+| `publishGitlab` | `publish:gitlab` | Crée le dépôt `<gitlabHost>/<gitOwner>/<repoName>`, pousse `main` |
 | `registerGithub` / `registerGitlab` | `catalog:register` | Enregistre `catalog-info.yaml` dans le catalogue Backstage |
 
 > Les composants générés sont : un `System` `<appName>`, deux `Component` `<appName>-frontend` et `<appName>-backend`, une `API` `<appName>-api`, et deux `Resource` `<appName>-harbor` / `<appName>-vault`.

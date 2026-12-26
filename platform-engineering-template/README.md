@@ -9,7 +9,7 @@ Template Scaffolder Backstage destiné à générer automatiquement une **Intern
 | 1.1 Structure du repository, conventions, paramètres communs | ✅ |
 | 1.2 `template.yaml` complet (formulaire, validation, steps, outputs) | ✅ |
 | 1.3 Documentation technique / TechDocs | ✅ |
-| 2.1 Création automatique du dépôt GitLab (module Scaffolder GitLab) | ⏳ |
+| 2.1 Création automatique du dépôt GitHub/GitLab + tokens/permissions | ✅ |
 | 2 → 13 Génération app, Ansible, Helm, CI/CD, sécurité, observabilité, GitOps, validation | ⏳ |
 
 ## Arborescence
@@ -71,6 +71,18 @@ platform-engineering-template/
 
 Le template est monté dans le conteneur `backstage` via `docker-compose.yml` (`./platform-engineering-template:/app/platform-engineering-template`) et déclaré comme location de catalogue dans `app-config.production.yaml`.
 
+Le backend est étendu via `backstage-extensions/` (`backend-index.cjs.js` + module `@backstage/plugin-scaffolder-backend-module-gitlab@0.12.0`) pour activer `publish:gitlab` et `gitlab:group:ensureExists` en plus de `publish:github`.
+
+### Tokens et permissions (`.env`)
+
+| Variable | Rôle | Scopes requis |
+| --- | --- | --- |
+| `GITHUB_TOKEN` | Création de dépôt, push, GitHub Actions | `repo`, `workflow` |
+| `GITLAB_HOST` | Hôte GitLab (`gitlab.com` par défaut) | — |
+| `GITLAB_TOKEN` | Création de groupe/dépôt, push, GitLab CI | `api` |
+
+Sans `GITLAB_TOKEN` valide, la configuration démarre avec la valeur fictive `not-configured` et toute génération `gitProvider: gitlab` échoue avec une erreur d'authentification GitLab.
+
 Après `docker compose up -d`, vérifier :
 
 ```bash
@@ -84,4 +96,4 @@ curl -s -H "Authorization: Bearer $TOKEN" \
 
 Voir [CONVENTIONS.md](CONVENTIONS.md) et [PARAMETERS.md](PARAMETERS.md).
 
-> **Attention (Backstage 1.55.2)** : `publish:github` n’est pas réellement « dry-run » et peut appeler l’API GitHub lors d’un `POST /api/scaffolder/v2/tasks` avec `dryRun: true`. Pour valider uniquement le formulaire et le rendu, utiliser `gitProvider: gitlab` avec `gitlabCatalogInfoUrl`, ou un nom de dépôt existant.
+> **Attention (Backstage 1.55.2)** : `publish:github` et `publish:gitlab` ne sont pas réellement « dry-run » et appellent les API GitHub/GitLab même avec `dryRun: true`. Pour tester uniquement le formulaire et le rendu `fetch:template`, il faut soumettre des valeurs invalides (rejetées avant les steps) ou isoler l'exécution.

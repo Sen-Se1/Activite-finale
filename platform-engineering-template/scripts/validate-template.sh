@@ -41,15 +41,15 @@ if doc:
         declared.update((group.get("properties") or {}).keys())
     required_params = {
         "appName", "description", "owner", "gitAuthorEmail",
-        "gitProvider", "gitOwner", "ciProvider", "environment",
-        "gitlabCatalogInfoUrl", "enableSlackNotifications",
+        "gitProvider", "gitOwner", "gitlabHost", "createGitlabGroup",
+        "ciProvider", "environment", "enableSlackNotifications",
     }
     missing = required_params - declared
     if missing:
         fail(f"Paramètres communs manquants : {', '.join(sorted(missing))}")
     step_ids = {s.get("id") for s in spec.get("steps", [])}
-    required_steps = {"logConfig", "fetch", "publishGithub", "publishGitlabNotice",
-                      "registerGithub", "registerGitlab"}
+    required_steps = {"logConfig", "fetch", "publishGithub", "ensureGitlabGroup",
+                      "publishGitlab", "registerGithub", "registerGitlab"}
     missing_steps = required_steps - step_ids
     if missing_steps:
         fail(f"Étapes manquantes : {', '.join(sorted(missing_steps))}")
@@ -80,7 +80,7 @@ example = {
     "gitAuthorEmail": "dev@example.com", "gitProvider": "github",
     "gitOwner": "Sen-Se1", "repoName": "portfolio",
     "repoVisibility": "private",
-    "gitlabCatalogInfoUrl": "https://gitlab.com/Sen-Se1/portfolio/-/blob/main/catalog-info.yaml",
+    "gitlabHost": "gitlab.com", "createGitlabGroup": False,
     "ciProvider": "github-actions",
     "environment": "dev", "domain": "localhost", "harborHost": "harbor.local",
     "imageTag": "1.0.0", "replicas": 1,

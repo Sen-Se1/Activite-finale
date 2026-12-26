@@ -1,0 +1,42 @@
+'use strict';
+
+// Entry point du backend Backstage 1.55.2 étendu pour activer le module
+// Scaffolder GitLab (publish:gitlab, gitlab:group:ensureExists, ...).
+// Monté sur /app/packages/backend/dist/index.cjs.js par docker-compose.yml.
+var backendDefaults = require('@backstage/backend-defaults');
+
+const backend = backendDefaults.createBackend();
+backend.add(import('@backstage/plugin-app-backend'));
+backend.add(import('@backstage/plugin-proxy-backend'));
+backend.add(import('@backstage/plugin-scaffolder-backend'));
+backend.add(import('@backstage/plugin-scaffolder-backend-module-github'));
+backend.add(
+  import(
+    '/app/backstage-extensions/node_modules/@backstage/plugin-scaffolder-backend-module-gitlab/dist/index.cjs.js'
+  )
+);
+backend.add(
+  import('@backstage/plugin-scaffolder-backend-module-notifications')
+);
+backend.add(import('@backstage/plugin-techdocs-backend'));
+backend.add(import('@backstage/plugin-auth-backend'));
+backend.add(import('@backstage/plugin-auth-backend-module-guest-provider'));
+backend.add(import('@backstage/plugin-catalog-backend'));
+backend.add(
+  import('@backstage/plugin-catalog-backend-module-scaffolder-entity-model')
+);
+backend.add(import('@backstage/plugin-catalog-backend-module-logs'));
+backend.add(import('@backstage/plugin-permission-backend'));
+backend.add(
+  import('@backstage/plugin-permission-backend-module-allow-all-policy')
+);
+backend.add(import('@backstage/plugin-search-backend'));
+backend.add(import('@backstage/plugin-search-backend-module-pg'));
+backend.add(import('@backstage/plugin-search-backend-module-catalog'));
+backend.add(import('@backstage/plugin-search-backend-module-techdocs'));
+backend.add(import('@backstage/plugin-kubernetes-backend'));
+backend.add(import('@backstage/plugin-user-settings-backend'));
+backend.add(import('@backstage/plugin-notifications-backend'));
+backend.add(import('@backstage/plugin-signals-backend'));
+backend.add(import('@backstage/plugin-mcp-actions-backend'));
+backend.start();

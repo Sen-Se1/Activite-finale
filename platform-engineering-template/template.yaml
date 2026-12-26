@@ -103,14 +103,17 @@ spec:
             - private
             - public
           default: private
-        gitlabCatalogInfoUrl:
-          title: URL GitLab de catalog-info.yaml (GitLab uniquement)
+        gitlabHost:
+          title: Hôte GitLab (GitLab uniquement)
           type: string
-          description: >
-            URL du fichier sur la branche main (format /-/blob/main/catalog-info.yaml).
-            Requis uniquement pour GitLab tant que l'action de création de dépôt
-            GitLab n'est pas installée dans le backend (sera automatisé en T2.1).
-          pattern: '^https:\/\/[a-zA-Z0-9.-]+(:[0-9]{2,5})?\/[^\s]+\/-\/blob\/main\/catalog-info\.yaml$'
+          description: Hôte du serveur GitLab, aligné sur integrations.gitlab dans app-config
+          default: gitlab.com
+          pattern: '^[a-zA-Z0-9]([a-zA-Z0-9.-]{0,61}[a-zA-Z0-9])?(:[0-9]{2,5})?$'
+        createGitlabGroup:
+          title: Créer le groupe GitLab s'il n'existe pas
+          type: boolean
+          description: Utilise gitlab:group:ensureExists avant la création du dépôt
+          default: false
         ciProvider:
           title: Plateforme CI/CD principale
           type: string
@@ -130,16 +133,6 @@ spec:
             - staging
             - prod
           default: dev
-      allOf:
-        - if:
-            properties:
-              gitProvider:
-                const: gitlab
-            required:
-              - gitProvider
-          then:
-            required:
-              - gitlabCatalogInfoUrl
 
     - title: Plateforme et options de déploiement
       type: object
@@ -183,10 +176,9 @@ spec:
           pattern: '^[a-z0-9-]+$'
 
   # ---------------------------------------------------------------------------
-  # ÉTAPES (1.2)
-  # Le dépôt GitHub, l'enregistrement catalogue et la structure complète sont
-  # opérationnels ; la création automatique du dépôt GitLab sera branchée en T2.1
-  # dès l'ajout du module Scaffolder GitLab au backend Backstage.
+  # ÉTAPES (1.2 + 2.1)
+  # Création automatique du dépôt GitHub (publish:github) ou GitLab (publish:gitlab),
+  # enregistrement catalogue et génération de la structure complète.
   # Les étapes Ansible/Helm/CI/CD/observabilité sont alimentées par skeleton/
   # et complétées dans les tâches T2 → T11.
   # ---------------------------------------------------------------------------
@@ -220,7 +212,7 @@ spec:
           gitOwner: ${{ parameters.gitOwner }}
           repoName: ${{ parameters.repoName or parameters.appName }}
           repoVisibility: ${{ parameters.repoVisibility or 'private' }}
-          gitlabCatalogInfoUrl: ${{ parameters.gitlabCatalogInfoUrl }}
+          gitlabHost: ${{ parameters.gitlabHost or 'gitlab.com' }}
           ciProvider: ${{ parameters.ciProvider }}
           environment: ${{ parameters.environment }}
           domain: ${{ parameters.domain or 'localhost' }}
@@ -249,18 +241,38 @@ spec:
           - k3s
           - argocd
         # Connexions Harbor / Vault / SonarQube / Slack injectées via repo.secrets
-        # et repoVariables en T2.1 / T5.5 une fois les credentials provisionnés.
+        # et repoVariables en T5.5 une fois les credentials provisionnés.
 
-    - id: publishGitlabNotice
-      name: Préparer le dépôt GitLab
-      if: ${{ parameters.gitProvider == 'gitlab' }}
-      action: debug:log
+    - id: ensureGitlabGroup
+      name: Créer le groupe/namespace GitLab si absent
+      if: ${{ parameters.gitProvider == 'gitlab' and parameters.createGitlabGroup }}
+      action: gitlab:group:ensureExists
       input:
-        message: |
-          Dépôt GitLab attendu : https://gitlab.com/${{ parameters.gitOwner }}/${{ parameters.repoName or parameters.appName }}
-          La création automatique du dépôt GitLab sera activée en T2.1 via le module
-          Scaffolder GitLab. Renseigner gitlabCatalogInfoUrl (avec /-/blob/main/catalog-info.yaml)
-          pour enregistrer le catalogue dès maintenant.
+        repoUrl: ${{ parameters.gitlabHost or 'gitlab.com' }}?owner=${{ parameters.gitOwner }}&repo=${{ parameters.repoName or parameters.appName }}
+        path:
+          - ${{ parameters.gitOwner }}
+        description: ${{ parameters.description }}
+
+    - id: publishGitlab
+      name: Créer et publier le dépôt GitLab
+      if: ${{ parameters.gitProvider == 'gitlab' }}
+      action: publish:gitlab
+      input:
+        repoUrl: ${{ parameters.gitlabHost or 'gitlab.com' }}?owner=${{ parameters.gitOwner }}&repo=${{ parameters.repoName or parameters.appName }}
+        defaultBranch: main
+        repoVisibility: ${{ parameters.repoVisibility or 'private' }}
+        gitAuthorName: ${{ parameters.gitAuthorName or parameters.gitOwner }}
+        gitAuthorEmail: ${{ parameters.gitAuthorEmail }}
+        topics:
+          - platform-engineering
+          - nextjs
+          - express
+          - k3s
+          - argocd
+        settings:
+          visibility: ${{ parameters.repoVisibility or 'private' }}
+          description: ${{ parameters.description }}
+          only_allow_merge_if_pipeline_succeeds: true
 
     - id: registerGithub
       name: Enregistrer les composants dans le catalogue Backstage (GitHub)
@@ -275,12 +287,13 @@ spec:
       if: ${{ parameters.gitProvider == 'gitlab' }}
       action: catalog:register
       input:
-        catalogInfoUrl: ${{ parameters.gitlabCatalogInfoUrl }}
+        repoContentsUrl: ${{ steps.publishGitlab.output.repoContentsUrl }}
+        catalogInfoPath: /catalog-info.yaml
 
   output:
     links:
       - title: Dépôt Git généré
-        url: https://${{ parameters.gitProvider }}.com/${{ parameters.gitOwner }}/${{ parameters.repoName or parameters.appName }}
+        url: https://${{ parameters.gitProvider == 'gitlab' and (parameters.gitlabHost or 'gitlab.com') or 'github.com' }}/${{ parameters.gitOwner }}/${{ parameters.repoName or parameters.appName }}
       - title: Catalogue Backstage
         icon: catalog
         entityRef: system:default/${{ parameters.appName }}
