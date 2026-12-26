@@ -1,0 +1,27 @@
+# Surcharge environnement : prod (frontend)
+replicaCount: 3
+environment: prod
+
+image:
+  tag: "${{ values.imageTag }}"
+  pullPolicy: IfNotPresent
+
+ingress:
+  hosts:
+    - host: ${{ values.appName }}.${{ values.domain }}
+      paths:
+        - path: /
+          pathType: Prefix
+
+env:
+  NODE_ENV: production
+  NEXT_PUBLIC_API_URL: "http://${{ values.appName }}-backend:4000"
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+

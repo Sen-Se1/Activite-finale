@@ -74,10 +74,10 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Créer le chart (Deployment, Service, ConfigMap/Secret refs).
   - [x] Ajouter `values.yaml` paramétrable (image, tag, replicas, env, resources, port).
   - [x] Exposer endpoint de santé pour supervision.
-- [ ] **4.3 Compatibilité ArgoCD / GitOps**
-  - [ ] S’assurer que les charts sont déployables par ArgoCD (valeurs, chemins, versions).
-  - [ ] Prévoir valeurs par environnement (ex. `values-dev.yaml`) si nécessaire.
-  - [ ] Vérifier la personnalisation image/réplicas/variables d’environnement.
+- [x] **4.3 Compatibilité ArgoCD / GitOps**
+  - [x] S’assurer que les charts sont déployables par ArgoCD (valeurs, chemins, versions).
+  - [x] Prévoir valeurs par environnement (ex. `values-dev.yaml`) si nécessaire.
+  - [x] Vérifier la personnalisation image/réplicas/variables d’environnement.
 
 ### 5) Pipelines CI/CD (GitHub Actions, GitLab CI, Jenkins)
 - [ ] **5.1 Paramètre de sélection CI/CD dans Backstage**

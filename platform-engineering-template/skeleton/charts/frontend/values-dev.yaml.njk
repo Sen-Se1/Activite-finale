@@ -1,0 +1,27 @@
+# Surcharge environnement : dev (frontend)
+replicaCount: 1
+environment: dev
+
+image:
+  tag: "dev"
+  pullPolicy: Always
+
+ingress:
+  hosts:
+    - host: dev.${{ values.appName }}.${{ values.domain }}
+      paths:
+        - path: /
+          pathType: Prefix
+
+env:
+  NODE_ENV: development
+  NEXT_PUBLIC_API_URL: "http://${{ values.appName }}-backend:4000"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi
+
