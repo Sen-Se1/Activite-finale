@@ -95,10 +95,10 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Créer `Jenkinsfile` déclaratif avec stages équivalents.
   - [x] Configurer credentials Jenkins (registry, Sonar, Vault, Slack, Git).
   - [x] Publier artefacts/rapports.
-- [ ] **5.5 Standardisation et connexions**
-  - [ ] Aligner les étapes sur les 3 plateformes : qualité, sécurité, build, déploiement.
-  - [ ] Configurer connexion Git ↔ CI/CD ↔ Harbor ↔ Kubernetes/ArgoCD.
-  - [ ] Ajouter publication automatique des artefacts générés (images, rapports, manifests).
+- [x] **5.5 Standardisation et connexions**
+  - [x] Aligner les étapes sur les 3 plateformes : qualité, sécurité, build, déploiement.
+  - [x] Configurer connexion Git ↔ CI/CD ↔ Harbor ↔ Kubernetes/ArgoCD.
+  - [x] Ajouter publication automatique des artefacts générés (images, rapports, manifests).
 
 ### 6) Qualité et sécurité (shift-left)
 - [ ] **6.1 Qualité de base**
