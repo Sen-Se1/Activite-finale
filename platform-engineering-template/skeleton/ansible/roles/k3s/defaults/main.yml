@@ -1,2 +1,10 @@
 ---
-# Valeurs par défaut du rôle k3s (T3.2+)
+# Valeurs par défaut du rôle k3s (T3.2 ; installation complète en T3.3)
+k3s_install_channel: stable
+k3s_server_port: 6443
+k3s_config_dir: /etc/rancher/k3s
+k3s_kubeconfig_mode: '0644'
+k3s_disable:
+  - traefik
+k3s_registry_mirrors:
+  - "{{ harbor_host }}"

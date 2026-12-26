@@ -1,2 +1,3 @@
 ---
-# Handlers du rôle common (T3.2+)
+# Handlers génériques importés (Reload systemd, Restart service, Apply manifest, Helm upgrade)
+- ansible.builtin.import_tasks: "{{ role_path }}/../../handlers/main.yml"

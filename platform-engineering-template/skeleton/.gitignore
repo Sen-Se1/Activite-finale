@@ -24,7 +24,8 @@ yarn-debug.log*
 yarn-error.log*
 *.log
 
-# Ansible secrets et surcharges locales (T3.1)
+# Ansible secrets, surcharges locales et configs générées (T3.1/T3.2)
+ansible/generated/
 ansible/.vault_pass
 ansible/group_vars/secrets.yaml
 ansible/inventories/hosts.local.ini

@@ -44,10 +44,10 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Générer l’arborescence (`inventories/`, `roles/`, `playbooks/`, `group_vars/`, `templates/`).
   - [x] Créer les inventaires pour cluster K3S (3 nœuds) et groupes (masters/workers).
   - [x] Définir les conventions de variables et secrets Ansible.
-- [ ] **3.2 Implémenter les rôles Ansible de base**
-  - [ ] Créer les rôles avec `tasks/`, `handlers/`, `defaults/vars/`, `templates/`, `meta/` si besoin.
-  - [ ] Implémenter les handlers (restart/reload services, apply manifests, etc.).
-  - [ ] Créer les templates Jinja2 pour configurations des outils.
+- [x] **3.2 Implémenter les rôles Ansible de base**
+  - [x] Créer les rôles avec `tasks/`, `handlers/`, `defaults/vars/`, `templates/`, `meta/` si besoin.
+  - [x] Implémenter les handlers (restart/reload services, apply manifests, etc.).
+  - [x] Créer les templates Jinja2 pour configurations des outils.
 - [ ] **3.3 Rôle K3S (cluster 3 nœuds)**
   - [ ] Automatiser installation/configuration du nœud master.
   - [ ] Automatiser jointure des workers.

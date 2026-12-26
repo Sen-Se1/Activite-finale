@@ -1,2 +1,31 @@
 ---
-# Tâches du rôle k3s (T3.2+)
+# Rôle k3s : rendu des fichiers de configuration (installation 3 nœuds en T3.3)
+- name: Créer le répertoire de configuration K3S
+  ansible.builtin.file:
+    path: "{{ ansible_role_staging_dir }}/k3s"
+    state: directory
+    mode: '0755'
+  when: ansible_connection == 'local'
+
+- name: Rendu du fichier d'environnement du serveur K3S
+  ansible.builtin.template:
+    src: k3s-server.env.j2
+    dest: "{{ ansible_role_staging_dir }}/k3s/k3s-server.env"
+    mode: '0600'
+  when: ansible_connection == 'local'
+  notify: Restart k3s server
+
+- name: Rendu du fichier d'environnement des agents K3S
+  ansible.builtin.template:
+    src: k3s-agent.env.j2
+    dest: "{{ ansible_role_staging_dir }}/k3s/k3s-agent.env"
+    mode: '0600'
+  when: ansible_connection == 'local'
+  notify: Restart k3s agent
+
+- name: Rendu de la configuration des registres containerd
+  ansible.builtin.template:
+    src: registries.yaml.j2
+    dest: "{{ ansible_role_staging_dir }}/k3s/registries.yaml"
+    mode: '0644'
+  when: ansible_connection == 'local'

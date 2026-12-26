@@ -1,2 +1,6 @@
 ---
-# Valeurs par défaut du rôle harbor (T3.2+)
+# Valeurs par défaut du rôle harbor (T3.2 ; déploiement en T3.4)
+harbor_namespace: harbor
+harbor_chart_ref: harbor/harbor
+harbor_storage_class: ""
+harbor_expose_coreapi_tls: false
