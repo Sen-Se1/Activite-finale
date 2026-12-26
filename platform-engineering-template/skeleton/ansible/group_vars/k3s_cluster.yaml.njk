@@ -1,0 +1,25 @@
+---
+# Variables du cluster K3S (3 nœuds : 1 master + 2 workers) — T3.1 / T3.3
+k3s_version: v1.30.6+k3s1
+k3s_cluster_cidr: 10.42.0.0/16
+k3s_service_cidr: 10.43.0.0/16
+k3s_disable:
+  - traefik
+k3s_containerd_runtime: true
+
+# URL de l'API du premier master, utilisée par les workers pour la jointure
+k3s_server_url: "https://{{ hostvars[groups['masters'][0]]['ansible_host'] | default('127.0.0.1') }}:6443"
+
+# Jeton de jointure : ansible-vault (vault_k3s_node_token) ou env K3S_NODE_TOKEN
+k3s_node_token: "{{ vault_k3s_node_token | default(lookup('env', 'K3S_NODE_TOKEN') | default('', true), true) }}"
+
+# namespaces plateforme créés par les rôles (T3.2+)
+platform_namespaces:
+  - argocd
+  - harbor
+  - jenkins
+  - monitoring
+  - vault
+  - sonarqube
+  - observability
+  - ${{ values.appName }}-${{ values.environment }}

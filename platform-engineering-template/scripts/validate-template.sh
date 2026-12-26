@@ -61,8 +61,9 @@ expected_dirs = [
     "docs", "scripts",
     "skeleton/docs", "skeleton/apps/frontend", "skeleton/apps/backend",
     "skeleton/ansible/inventories", "skeleton/ansible/playbooks",
-    "skeleton/ansible/group_vars", "skeleton/ansible/roles",
-    "skeleton/ansible/templates", "skeleton/charts/frontend",
+    "skeleton/ansible/group_vars", "skeleton/ansible/host_vars",
+    "skeleton/ansible/roles", "skeleton/ansible/templates",
+    "skeleton/charts/frontend",
     "skeleton/charts/backend", "skeleton/ci/github", "skeleton/ci/gitlab",
     "skeleton/ci/jenkins", "skeleton/gitops/apps",
     "skeleton/gitops/environments", "skeleton/observability/prometheus",
@@ -105,7 +106,7 @@ if not njk_files:
 
 for path in njk_files:
     content = path.read_text()
-    if content.count("${{") != content.count("}}"):
+    if content.count("${{") != len(pattern.findall(content)):
         fail(f"{path.relative_to(root)} : délimiteurs ${{{{ ... }}}} déséquilibrés")
     for placeholder in pattern.findall(content):
         key = placeholder.strip().split()[-1]
@@ -194,6 +195,49 @@ if catalog_path.is_file():
                 fail(f"template.yaml : lien de sortie catalogue manquant pour {ref}")
 else:
     fail("skeleton/catalog-info.yaml.njk manquant")
+
+# 7. Structure Ansible (T3.1) : inventaire 3 nœuds, group_vars, rôles, conventions de secrets
+ansible = root / "skeleton/ansible"
+for f in ["ansible.cfg", "requirements.yml", "README.md.njk", "site.yaml.njk",
+          "inventories/hosts.ini.njk", "inventories/hosts.local.ini.example.njk",
+          "group_vars/all.yaml.njk", "group_vars/k3s_cluster.yaml.njk",
+          "group_vars/masters.yaml.njk", "group_vars/workers.yaml.njk",
+          "group_vars/secrets.yaml.example.njk", "templates/README.md.njk"]:
+    if not (ansible / f).is_file():
+        fail(f"skeleton/ansible/{f} manquant")
+
+inv = ansible / "inventories/hosts.ini.njk"
+if inv.is_file():
+    txt = inv.read_text()
+    for marker in ["[k3s_cluster:children]", "[masters]", "[workers]",
+                   "k3s-master-1", "k3s-worker-1", "k3s-worker-2"]:
+        if marker not in txt:
+            fail(f"ansible/inventories/hosts.ini.njk : marqueur manquant {marker}")
+
+all_vars = ansible / "group_vars/all.yaml.njk"
+if all_vars.is_file():
+    txt = all_vars.read_text()
+    for var in ["app_namespace:", "harbor_host:", "vault_path_prefix:", "sonar_project_keys:", "grafana_dashboard_uid:"]:
+        if var not in txt:
+            fail(f"ansible/group_vars/all.yaml.njk : variable manquante {var}")
+    if "lookup('env'," not in txt:
+        fail("ansible/group_vars/all.yaml.njk : utiliser lookup('env', ...) pour les secrets/SSH")
+
+for role in ["common", "k3s", "argocd", "jenkins", "harbor", "prometheus", "grafana", "vault", "sonarqube"]:
+    rdir = ansible / "roles" / role
+    for f in ["defaults/main.yml", "vars/main.yml", "tasks/main.yml",
+              "handlers/main.yml", "meta/main.yml"]:
+        if not (rdir / f).is_file():
+            fail(f"skeleton/ansible/roles/{role}/{f} manquant")
+    for d in ["templates", "files"]:
+        if not (rdir / d).is_dir():
+            fail(f"skeleton/ansible/roles/{role}/{d}/ manquant")
+
+gitignore = root / "skeleton/.gitignore"
+if gitignore.is_file():
+    for entry in ["ansible/.vault_pass", "ansible/group_vars/secrets.yaml", "ansible/inventories/hosts.local.ini"]:
+        if entry not in gitignore.read_text():
+            fail(f"skeleton/.gitignore : entrée manquante {entry}")
 
 if errors:
     print("ÉCHEC :")

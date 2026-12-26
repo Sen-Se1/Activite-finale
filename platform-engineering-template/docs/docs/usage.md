@@ -64,7 +64,7 @@ Vérifier aussi dans l'UI :
 Le fichier `platform-config.yaml` est la **source de vérité unique** : il centralise namespace, noms des composants, images Harbor, chemins Vault, clés SonarQube et UID Grafana.
 
 1. **Application** (`apps/frontend`, `apps/backend`) : Next.js + Express, Dockerfiles et configuration.
-2. **Plateforme** (`ansible/`) : installer/configurer K3S (3 nœuds), ArgoCD, Jenkins, Harbor, Prometheus, Grafana, Vault, SonarQube.
+2. **Plateforme** (`ansible/`) : inventaire K3S 3 nœuds (`masters` / `workers`), `group_vars` alignés sur `platform-config.yaml`, secrets via `ansible-vault` ou `lookup('env', ...)` ; les rôles installeront/configureront K3S, ArgoCD, Jenkins, Harbor, Prometheus, Grafana, Vault et SonarQube (T3.2 → T3.5).
 3. **Déploiement** (`charts/` + `gitops/`) : personnaliser `values.yaml` (image, réplicas, variables d'environnement) puis laisser ArgoCD synchroniser.
 4. **CI/CD & sécurité** (`ci/`, `security/`) : lint, tests unitaires, SonarQube, Snyk, Trivy, Checkov, GitGuardian, build et push vers Harbor, publication des rapports.
 5. **Observabilité** (`observability/`) : Prometheus, dashboard Grafana dédié, instrumentation OpenTelemetry frontend/backend.

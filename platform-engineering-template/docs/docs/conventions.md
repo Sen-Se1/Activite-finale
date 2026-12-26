@@ -13,4 +13,5 @@ Référence complète : fichiers `CONVENTIONS.md` et `PARAMETERS.md` à la racin
 | SonarQube | `<appName>-<component>` | `portfolio-frontend` |
 | Dashboard Grafana | `<appName>-<environment>-overview` | `portfolio-dev-overview` |
 | Applications ArgoCD | `<appName>-frontend`, `<appName>-backend` | `portfolio-backend` |
+| Groupes Ansible | `masters` (1), `workers` (2), `k3s_cluster` / `k3s` | `k3s-master-1`, `k3s-worker-1..2` |
 | Canal Slack | `<slackChannel>` | `#platform-notifications` |

@@ -1,0 +1,43 @@
+---
+# Variables communes (T3.1) — alignées sur platform-config.yaml (source de vérité unique).
+# Convention : préfixe par domaine (<domaine>_<nom>), jamais de secret en clair.
+app_name: ${{ values.appName }}
+app_description: ${{ values.description }}
+app_owner: ${{ values.owner }}
+app_environment: ${{ values.environment }}
+app_namespace: ${{ values.appName }}-${{ values.environment }}
+app_domain: ${{ values.domain }}
+k3s_cluster_name: ${{ values.k3sClusterName }}
+
+git_provider: ${{ values.gitProvider }}
+git_host: ${{ values.gitHost }}
+git_owner: ${{ values.gitOwner }}
+git_repo_name: ${{ values.repoName }}
+ci_provider: ${{ values.ciProvider }}
+slack_channel: ${{ values.slackChannel }}
+enable_slack_notifications: ${{ values.enableSlackNotifications }}
+
+harbor_host: ${{ values.harborHost }}
+harbor_project: ${{ values.appName }}
+harbor_images:
+  frontend: ${{ values.harborHost }}/${{ values.appName }}/${{ values.appName }}-frontend:${{ values.imageTag }}
+  backend: ${{ values.harborHost }}/${{ values.appName }}/${{ values.appName }}-backend:${{ values.imageTag }}
+harbor_robot_account: robot${{ values.appName }}-ci
+
+vault_kv_mount: secret
+vault_path_prefix: secret/data/platform/${{ values.appName }}/${{ values.environment }}
+vault_policy_name: ${{ values.appName }}-${{ values.environment }}-policy
+vault_kubernetes_auth_role: ${{ values.appName }}-${{ values.environment }}
+
+sonar_project_keys:
+  frontend: ${{ values.appName }}-frontend
+  backend: ${{ values.appName }}-backend
+grafana_dashboard_uid: ${{ values.appName }}-${{ values.environment }}-overview
+opentelemetry_collector_endpoint: http://otel-collector.observability.svc.cluster.local:4317
+
+# Connexion SSH (surchargeable via env ou inventories/hosts.local.ini)
+ansible_user: "{{ lookup('env', 'ANSIBLE_USER') | default('ubuntu', true) }}"
+ansible_ssh_private_key_file: "{{ lookup('env', 'ANSIBLE_SSH_KEY') | default('~/.ssh/id_ed25519', true) }}"
+
+# Secrets : résolus depuis ansible-vault (group_vars/secrets.yaml) ou variables d'environnement.
+# Ne jamais écrire de mot de passe ou de token dans ce fichier versionné.

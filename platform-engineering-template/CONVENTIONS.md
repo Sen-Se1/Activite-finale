@@ -104,6 +104,11 @@ Règle : Kubernetes **ne tire jamais** d’image depuis Docker Hub ; toutes les 
 ├── mkdocs.yml + docs/         # TechDocs
 ├── apps/{frontend,backend}/
 ├── ansible/
+│   ├── ansible.cfg + requirements.yml + site.yaml
+│   ├── inventories/hosts.ini      # K3S 3 nœuds : [masters], [workers], [k3s_cluster]
+│   ├── group_vars/                # all, k3s_cluster, masters, workers, secrets.yaml.example
+│   ├── host_vars/                 # surcharges par nœud
+│   ├── playbooks/  templates/  roles/{common,k3s,argocd,jenkins,harbor,prometheus,grafana,vault,sonarqube}
 ├── charts/{frontend,backend}/
 ├── ci/{github,gitlab,jenkins}/
 ├── gitops/{apps,environments}/
@@ -111,6 +116,17 @@ Règle : Kubernetes **ne tire jamais** d’image depuis Docker Hub ; toutes les 
 ├── security/
 └── scripts/
 ```
+
+## 8bis. Ansible (T3.1)
+
+| Élément | Convention |
+| --- | --- |
+| Groupes inventaire | `masters` (1 nœud), `workers` (2 nœuds), `k3s_cluster` (alias `k3s`) |
+| Nœuds | `k3s-master-1` (`192.168.56.10`), `k3s-worker-1` (`192.168.56.11`), `k3s-worker-2` (`192.168.56.12`) |
+| Variables | Préfixe par domaine (`app_*`, `k3s_*`, `harbor_*`, `vault_*`, `argocd_*`, ...) ; `group_vars/all.yaml` aligné sur `platform-config.yaml` |
+| Priorité | `host_vars` > `group_vars/<groupe>` > `group_vars/all` > `roles/<rôle>/defaults` |
+| Secrets | `group_vars/secrets.yaml` chiffré via `ansible-vault` (modèle `secrets.yaml.example`) ou `lookup('env', '<VAR>')` ; jamais de secret en clair |
+| Fichiers locaux ignorés | `ansible/.vault_pass`, `ansible/group_vars/secrets.yaml`, `ansible/inventories/hosts.local.ini` |
 
 ## 9. Règles de validation
 

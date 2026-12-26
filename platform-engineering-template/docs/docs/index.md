@@ -34,6 +34,7 @@ Offrir aux équipes de développement un parcours **libre-service** qui automati
 | 2.2 Structure applicative Next.js + Express | ✅ |
 | 2.3 Conteneurisation (Dockerfiles, `.dockerignore`) | ✅ |
 | 2.4 Catalogue Backstage et liaison TechDocs | ✅ |
-| 2.5 → 13 Artefacts restants et validation bout en bout | ⏳ |
+| 3.1 Structure Ansible (inventaire K3S 3 nœuds, variables/secrets) | ✅ |
+| 3.2 → 13 Artefacts restants et validation bout en bout | ⏳ |
 
 La documentation du **dépôt généré** se trouve dans `skeleton/docs/` (`mkdocs.yml.njk`, `index.md.njk`, `architecture.md.njk`, `usage.md.njk`) et est publiée automatiquement dans TechDocs pour chaque application créée.

@@ -40,10 +40,10 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Lier la documentation TechDocs aux entités du catalogue.
 
 ### 3) Automatisation plateforme avec Ansible
-- [ ] **3.1 Créer la structure Ansible (bonnes pratiques)**
-  - [ ] Générer l’arborescence (`inventories/`, `roles/`, `playbooks/`, `group_vars/`, `templates/`).
-  - [ ] Créer les inventaires pour cluster K3S (3 nœuds) et groupes (masters/workers).
-  - [ ] Définir les conventions de variables et secrets Ansible.
+- [x] **3.1 Créer la structure Ansible (bonnes pratiques)**
+  - [x] Générer l’arborescence (`inventories/`, `roles/`, `playbooks/`, `group_vars/`, `templates/`).
+  - [x] Créer les inventaires pour cluster K3S (3 nœuds) et groupes (masters/workers).
+  - [x] Définir les conventions de variables et secrets Ansible.
 - [ ] **3.2 Implémenter les rôles Ansible de base**
   - [ ] Créer les rôles avec `tasks/`, `handlers/`, `defaults/vars/`, `templates/`, `meta/` si besoin.
   - [ ] Implémenter les handlers (restart/reload services, apply manifests, etc.).

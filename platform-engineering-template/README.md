@@ -13,7 +13,8 @@ Template Scaffolder Backstage destiné à générer automatiquement une **Intern
 | 2.2 Structure applicative Next.js + Express (scripts, santé, config commune) | ✅ |
 | 2.3 Conteneurisation (Dockerfiles multi-stage, non-root, `.dockerignore`) | ✅ |
 | 2.4 Intégration catalogue Backstage (descripteurs, enregistrement auto, TechDocs) | ✅ |
-| 2.5 → 13 Ansible, Helm, CI/CD, sécurité, observabilité, GitOps, validation | ⏳ |
+| 3.1 Structure Ansible (inventaire 3 nœuds, group_vars, conventions secrets) | ✅ |
+| 3.2 → 13 Rôles Ansible, Helm, CI/CD, sécurité, observabilité, GitOps, validation | ⏳ |
 
 ## Arborescence
 
