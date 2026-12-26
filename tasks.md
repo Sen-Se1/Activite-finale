@@ -115,15 +115,15 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Définir les règles de blocage/promotion (seuils, fail conditions).
 
 ### 7) Registre d’artefacts (Harbor)
-- [ ] **7.1 Déploiement Harbor**
-  - [ ] Déployer Harbor sur K3S (via rôle Ansible/Helm selon conception).
-  - [ ] Configurer accès, TLS/certificats (ou config locale), stockage.
-- [ ] **7.2 Configuration Harbor**
-  - [ ] Créer automatiquement les projets Harbor nécessaires (frontend/backend ou app).
-  - [ ] Configurer comptes/robots/permissions pour CI/CD.
-- [ ] **7.3 Intégration build/deploy**
-  - [ ] Pousser les images Docker vers Harbor depuis les pipelines.
-  - [ ] Utiliser Harbor comme source d’images dans les charts Helm/values.
+- [x] **7.1 Déploiement Harbor**
+  - [x] Déployer Harbor sur K3S (via rôle Ansible/Helm selon conception).
+  - [x] Configurer accès, TLS/certificats (ou config locale), stockage.
+- [x] **7.2 Configuration Harbor**
+  - [x] Créer automatiquement les projets Harbor nécessaires (frontend/backend ou app).
+  - [x] Configurer comptes/robots/permissions pour CI/CD.
+- [x] **7.3 Intégration build/deploy**
+  - [x] Pousser les images Docker vers Harbor depuis les pipelines.
+  - [x] Utiliser Harbor comme source d’images dans les charts Helm/values.
 
 ### 8) Gestion des secrets (Vault)
 - [ ] **8.1 Déploiement Vault**
