@@ -1,5 +1,5 @@
 ---
-# Rôle k3s : rendu des fichiers de configuration (installation 3 nœuds en T3.3)
+# Rôle k3s : rendu des configurations (T3.2) et déploiement cluster 3 nœuds (T3.3)
 - name: Créer le répertoire de configuration K3S
   ansible.builtin.file:
     path: "{{ ansible_role_staging_dir }}/k3s"
@@ -29,3 +29,22 @@
     dest: "{{ ansible_role_staging_dir }}/k3s/registries.yaml"
     mode: '0644'
   when: ansible_connection == 'local'
+
+- name: Installer et configurer le nœud master K3S
+  ansible.builtin.include_tasks: server.yml
+  when:
+    - ansible_connection != 'local'
+    - "'masters' in group_names"
+  tags: [k3s, k3s_server]
+
+- name: Joindre les nœuds workers au cluster K3S
+  ansible.builtin.include_tasks: agent.yml
+  when:
+    - ansible_connection != 'local'
+    - "'workers' in group_names"
+  tags: [k3s, k3s_agent]
+
+- name: Vérifier l'état du cluster K3S et l'accès kubectl
+  ansible.builtin.include_tasks: verify.yml
+  when: ansible_connection != 'local'
+  tags: [k3s, k3s_verify]

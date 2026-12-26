@@ -48,10 +48,10 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Créer les rôles avec `tasks/`, `handlers/`, `defaults/vars/`, `templates/`, `meta/` si besoin.
   - [x] Implémenter les handlers (restart/reload services, apply manifests, etc.).
   - [x] Créer les templates Jinja2 pour configurations des outils.
-- [ ] **3.3 Rôle K3S (cluster 3 nœuds)**
-  - [ ] Automatiser installation/configuration du nœud master.
-  - [ ] Automatiser jointure des workers.
-  - [ ] Vérifier état du cluster et accès `kubectl`.
+- [x] **3.3 Rôle K3S (cluster 3 nœuds)**
+  - [x] Automatiser installation/configuration du nœud master.
+  - [x] Automatiser jointure des workers.
+  - [x] Vérifier état du cluster et accès `kubectl`.
 - [ ] **3.4 Rôles outils plateforme**
   - [ ] Automatiser installation/configuration d’**ArgoCD**.
   - [ ] Automatiser installation/configuration de **Jenkins**.
