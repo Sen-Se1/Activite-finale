@@ -101,18 +101,18 @@ Créer un **template Backstage “Platform Engineering”** qui génère automat
   - [x] Ajouter publication automatique des artefacts générés (images, rapports, manifests).
 
 ### 6) Qualité et sécurité (shift-left)
-- [ ] **6.1 Qualité de base**
-  - [ ] Configurer lint frontend/backend.
-  - [ ] Configurer tests unitaires frontend/backend.
-  - [ ] Configurer builds de production.
-- [ ] **6.2 Scans sécurité**
-  - [ ] Intégrer **Snyk** (dépendances/code selon configuration).
-  - [ ] Intégrer **Trivy** (images/filesystem).
-  - [ ] Intégrer **Checkov** (IaC/Kubernetes/Helm/Ansible selon périmètre).
-  - [ ] Intégrer **GitGuardian** (détection de secrets).
-- [ ] **6.3 Rapports et gates**
-  - [ ] Générer/publier les rapports de sécurité dans la CI.
-  - [ ] Définir les règles de blocage/promotion (seuils, fail conditions).
+- [x] **6.1 Qualité de base**
+  - [x] Configurer lint frontend/backend.
+  - [x] Configurer tests unitaires frontend/backend.
+  - [x] Configurer builds de production.
+- [x] **6.2 Scans sécurité**
+  - [x] Intégrer **Snyk** (dépendances/code selon configuration).
+  - [x] Intégrer **Trivy** (images/filesystem).
+  - [x] Intégrer **Checkov** (IaC/Kubernetes/Helm/Ansible selon périmètre).
+  - [x] Intégrer **GitGuardian** (détection de secrets).
+- [x] **6.3 Rapports et gates**
+  - [x] Générer/publier les rapports de sécurité dans la CI.
+  - [x] Définir les règles de blocage/promotion (seuils, fail conditions).
 
 ### 7) Registre d’artefacts (Harbor)
 - [ ] **7.1 Déploiement Harbor**
