@@ -93,11 +93,11 @@ jobs:
           fetch-depth: 0
 
       - name: GitGuardian secret scan
-        continue-on-error: true
         uses: GitGuardian/ggshield-action@v1
         env:
           GITGUARDIAN_API_KEY: {% raw %}${{ secrets.GITGUARDIAN_API_KEY }}{% endraw %}
 
+      # Gates de sécurité partagées (cf. security/SECURITY-GATES.md)
       - name: Trivy filesystem scan
         uses: aquasecurity/trivy-action@master
         with:
@@ -106,24 +106,24 @@ jobs:
           format: json
           output: trivy-fs-report.json
           severity: CRITICAL,HIGH
-          exit-code: "0"
+          ignore-unfixed: true
+          exit-code: "1"
 
       - name: Checkov IaC scan (Helm & Ansible)
-        continue-on-error: true
         uses: bridgecrewio/checkov-action@master
         with:
           directory: .
           framework: helm,ansible,kubernetes
           output_format: cli,sarif
           output_file_path: console,checkov-report.sarif
+          soft_fail: false
 
       - name: Snyk dependency scan
-        continue-on-error: true
         env:
           SNYK_TOKEN: {% raw %}${{ secrets.SNYK_TOKEN }}{% endraw %}
         run: |
           if [ -n "$SNYK_TOKEN" ]; then
-            npx snyk test --all-projects --json-file-output=snyk-report.json || true
+            npx snyk test --all-projects --severity-threshold=high --json-file-output=snyk-report.json
           fi
 
       - name: Upload security reports
@@ -140,7 +140,7 @@ jobs:
   build-and-push:
     name: Build & Push Docker → Harbor
     runs-on: ubuntu-latest
-    needs: [lint-and-test, security-scans]
+    needs: [lint-and-test, security-scans, sonarqube]
     if: github.event_name == 'push'
     strategy:
       matrix:
@@ -152,20 +152,26 @@ jobs:
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Retrieve secrets from Vault (optional)
-        if: env.VAULT_ADDR != ''
+      - name: Retrieve CI secrets from Vault (optional)
         env:
           VAULT_ADDR: {% raw %}${{ secrets.VAULT_ADDR }}{% endraw %}
           VAULT_TOKEN: {% raw %}${{ secrets.VAULT_TOKEN }}{% endraw %}
         run: |
-          echo "Vault path: secret/data/platform/${APP_NAME}/${ENVIRONMENT}/{% raw %}${{ matrix.service }}{% endraw %}"
+          # KV v2 : secret/data/platform/<app>/<env>/ci (+ <component>)
+          if [ -n "$VAULT_ADDR" ] && [ -n "$VAULT_TOKEN" ]; then
+            for path in "ci" "{% raw %}${{ matrix.service }}{% endraw %}"; do
+              curl -fsS -H "X-Vault-Token: ${VAULT_TOKEN}" \
+                "${VAULT_ADDR}/v1/secret/data/platform/${APP_NAME}/${ENVIRONMENT}/${path}" \
+                | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); const s=d?.data?.data||{}; for(const [k,v] of Object.entries(s)) if(typeof v==="string" && /^[A-Z0-9_]+$/.test(k)) console.log(`${k}=${v}`);' >> "$GITHUB_ENV"
+            done
+          fi
 
       - name: Login to Harbor
         uses: docker/login-action@v3
         with:
           registry: {% raw %}${{ env.HARBOR_HOST }}{% endraw %}
-          username: {% raw %}${{ secrets.HARBOR_USERNAME }}{% endraw %}
-          password: {% raw %}${{ secrets.HARBOR_PASSWORD }}{% endraw %}
+          username: {% raw %}${{ env.HARBOR_USERNAME || secrets.HARBOR_USERNAME }}{% endraw %}
+          password: {% raw %}${{ env.HARBOR_PASSWORD || secrets.HARBOR_PASSWORD }}{% endraw %}
 
       - name: Build and push image
         uses: docker/build-push-action@v6
@@ -183,7 +189,8 @@ jobs:
           format: json
           output: trivy-image-{% raw %}${{ matrix.service }}{% endraw %}.json
           severity: CRITICAL,HIGH
-          exit-code: "0"
+          ignore-unfixed: true
+          exit-code: "1"
 
       - name: Upload Trivy image report
         if: always()
@@ -219,7 +226,7 @@ jobs:
     name: Notification Slack
     runs-on: ubuntu-latest
     if: always()
-    needs: [lint-and-test, security-scans, build-and-push, deploy-gitops]
+    needs: [lint-and-test, sonarqube, security-scans, build-and-push, deploy-gitops]
     steps:
       - name: Send Slack notification
         if: env.SLACK_WEBHOOK_URL != ''

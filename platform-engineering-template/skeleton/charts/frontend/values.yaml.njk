@@ -37,7 +37,7 @@ env:
   NODE_ENV: production
   PORT: "3000"
   NEXT_PUBLIC_API_URL: "http://${{ values.appName }}-backend:4000"
-  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.observability.svc.cluster.local:4317"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.observability.svc.cluster.local:4318"
 
 # Références optionnelles à des ConfigMaps/Secrets existants (ex. Vault / External Secrets)
 envFrom: []

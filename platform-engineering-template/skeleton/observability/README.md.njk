@@ -10,10 +10,11 @@ Stack déployée sur K3S via Ansible/Helm : **Prometheus**, **Grafana** et **Ope
 
 ## 2. Traces distribuées (OpenTelemetry)
 
-- **Collector endpoint** : `http://otel-collector.observability.svc.cluster.local:4317` (gRPC) / `:4318` (HTTP).
-- **Frontend (Next.js)** : exporter les traces avec `OTEL_SERVICE_NAME=${{ values.appName }}-frontend` et `OTEL_EXPORTER_OTLP_ENDPOINT`.
-- **Backend (Express)** : exporter les traces avec `OTEL_SERVICE_NAME=${{ values.appName }}-backend` et `OTEL_EXPORTER_OTLP_ENDPOINT`.
-- **Propagation de contexte** : en-tête standard W3C `traceparent` propagé entre Next.js et Express pour corréler les latences bout en bout.
+- **Collector endpoint** : `http://otel-collector.observability.svc.cluster.local:4318` (OTLP/HTTP, protocole `http/protobuf`) ; le collecteur écoute aussi en gRPC sur `:4317`.
+- **Frontend (Next.js)** : `instrumentation.js` initialise `NodeSDK` + auto-instrumentations et exporte via `OTLPTraceExporter` (`OTEL_SERVICE_NAME=${{ values.appName }}-frontend`, `OTEL_EXPORTER_OTLP_ENDPOINT`).
+- **Backend (Express)** : `src/telemetry.js` (chargé en premier par `src/index.js`) initialise le même SDK (`OTEL_SERVICE_NAME=${{ values.appName }}-backend`).
+- **Propagation de contexte** : `app/api/backend-health/route.js` injecte les en-têtes W3C (`propagation.inject`) dans l'appel vers `${{ values.appName }}-backend/health`, qui renvoie le `traceId` extrait de `traceparent` dans sa réponse JSON — corrélation vérifiable bout en bout (`GET /api/backend-health`).
+- **Désactivation locale** : `OTEL_SDK_DISABLED=true` (utile pour les tests unitaires sans collector).
 
 ## 3. Analyse de performance
 

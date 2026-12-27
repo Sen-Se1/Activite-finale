@@ -9,7 +9,7 @@ directory:
   - gitops
 compact: true
 quiet: true
-soft-fail: true
+soft-fail: false
 output:
   - cli
   - sarif

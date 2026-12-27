@@ -26,6 +26,21 @@ test('GET /health returns ok', async () => {
   }
 });
 
+test('GET /health propagates W3C traceparent (T10.4)', async () => {
+  const { server, url } = await listen(createApp());
+  try {
+    const traceId = '4bf92f3577b34da6a3ce929d0e0e4736';
+    const res = await fetch(`${url}/health`, {
+      headers: { traceparent: `00-${traceId}-00f067aa0ba902b7-01` },
+    });
+    const body = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(body.traceId, traceId);
+  } finally {
+    server.close();
+  }
+});
+
 test('GET /ready returns ready', async () => {
   const { server, url } = await listen(createApp());
   try {

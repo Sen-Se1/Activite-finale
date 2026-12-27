@@ -7,21 +7,35 @@ pipeline {
     ENVIRONMENT    = "${{ values.environment }}"
     HARBOR_HOST    = "${{ values.harborHost }}"
     HARBOR_PROJECT = "${{ values.appName }}"
+    VAULT_ADDR     = 'http://vault.vault.svc:8200'
     IMAGE_TAG      = "${env.GIT_COMMIT?.take(7) ?: env.BUILD_NUMBER}"
     SLACK_CHANNEL  = "${{ values.slackChannel }}"
 
     // Credentials Jenkins requis (Manage Jenkins → Credentials)
-    HARBOR_CREDS   = credentials('harbor-robot-creds')
-    SONAR_TOKEN    = credentials('sonar-token')
-    VAULT_TOKEN    = credentials('vault-token')
-    GIT_CREDS      = credentials('gitops-token')
-    SLACK_WEBHOOK  = credentials('slack-webhook-url')
+    HARBOR_CREDS        = credentials('harbor-robot-creds')
+    SONAR_TOKEN         = credentials('sonar-token')
+    VAULT_TOKEN         = credentials('vault-token')
+    SNYK_TOKEN          = credentials('snyk-token')
+    GITGUARDIAN_API_KEY = credentials('gitguardian-api-key')
+    GIT_CREDS           = credentials('gitops-token')
+    SLACK_WEBHOOK       = credentials('slack-webhook-url')
   }
 
   stages {
     stage('Checkout') {
       steps {
         checkout scm
+      }
+    }
+
+    stage('Vault Secrets') {
+      steps {
+        // Chemins KV v2 : secret/data/platform/<app>/<env>/{frontend,backend,ci}
+        sh '''
+          curl -fsS -H "X-Vault-Token: ${VAULT_TOKEN}" \
+            "${VAULT_ADDR}/v1/secret/data/platform/${APP_NAME}/${ENVIRONMENT}/ci" \
+            | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); const s=d?.data?.data||{}; for(const [k,v] of Object.entries(s)) if(typeof v==="string" && /^[A-Z0-9_]+$/.test(k)) console.log(`${k}=${v}`);' > vault-secrets.env
+        '''
       }
     }
 
@@ -53,20 +67,29 @@ pipeline {
     stage('SonarQube Analysis') {
       steps {
         withSonarQubeEnv('SonarQube') {
-          sh """
+          sh '''
+            set -a; . ./vault-secrets.env; set +a
             sonar-scanner \
-              -Dsonar.projectKey=${APP_NAME} \
+              -Dsonar.projectKey="${APP_NAME}" \
               -Dsonar.sources=apps/frontend,apps/backend \
-              -Dsonar.login=${SONAR_TOKEN}
-          """
+              -Dsonar.login="${SONAR_TOKEN}" \
+              -Dsonar.qualitygate.wait=true
+          '''
+        }
+        // Quality Gate bloque la promotion des artefacts (T9.2)
+        timeout(time: 10, unit: 'MINUTES') {
+          waitForQualityGate abortPipeline: true
         }
       }
     }
 
     stage('Security Scans') {
       steps {
-        sh 'trivy fs --format json --output trivy-fs-report.json --severity CRITICAL,HIGH --exit-code 0 . || true'
-        sh 'checkov -d . --framework helm,ansible,kubernetes -o cli -o sarif --output-file-path console,checkov-report.sarif || true'
+        // Gates de sécurité partagées (cf. security/SECURITY-GATES.md)
+        sh 'ggshield secret scan ci --config-file security/ggshield.yaml'
+        sh 'trivy fs --config security/trivy.yaml --format json --output trivy-fs-report.json --severity CRITICAL,HIGH --exit-code 1 .'
+        sh 'checkov -d . --config security/checkov.yaml --framework helm,ansible,kubernetes -o cli -o sarif --output-file-path console,checkov-report.sarif'
+        sh 'npx snyk test --all-projects --severity-threshold=high --json-file-output=snyk-report.json'
       }
     }
 
@@ -75,16 +98,19 @@ pipeline {
         branch 'main'
       }
       steps {
-        sh 'echo "$HARBOR_CREDS_PSW" | docker login "$HARBOR_HOST" -u "$HARBOR_CREDS_USR" --password-stdin'
-        sh """
+        sh '''
+          set -a; . ./vault-secrets.env; set +a
+          echo "${HARBOR_PASSWORD:-${HARBOR_CREDS_PSW}}" | docker login "$HARBOR_HOST" -u "${HARBOR_USERNAME:-${HARBOR_CREDS_USR}}" --password-stdin
+        '''
+        sh '''
           for svc in frontend backend; do
             IMG="${HARBOR_HOST}/${HARBOR_PROJECT}/${APP_NAME}-${svc}"
             docker build -t "${IMG}:${IMAGE_TAG}" -t "${IMG}:latest" "apps/${svc}"
             docker push "${IMG}:${IMAGE_TAG}"
             docker push "${IMG}:latest"
-            trivy image --format json --output "trivy-image-${svc}.json" --severity CRITICAL,HIGH --exit-code 0 "${IMG}:${IMAGE_TAG}" || true
+            trivy image --config security/trivy.yaml --format json --output "trivy-image-${svc}.json" --severity CRITICAL,HIGH --exit-code 1 "${IMG}:${IMAGE_TAG}"
           done
-        """
+        '''
       }
     }
 
@@ -107,7 +133,7 @@ pipeline {
 
   post {
     always {
-      archiveArtifacts artifacts: 'trivy-*.json,checkov-report.sarif,apps/*/coverage/**,apps/*/test-results/**', allowEmptyArchive: true
+      archiveArtifacts artifacts: 'trivy-*.json,checkov-report.sarif,snyk-report.json,apps/*/coverage/**,apps/*/test-results/**', allowEmptyArchive: true
       sh """
         if [ -n "${SLACK_WEBHOOK}" ]; then
           curl -s -X POST -H 'Content-type: application/json' \
@@ -118,4 +144,3 @@ pipeline {
     }
   }
 }
-

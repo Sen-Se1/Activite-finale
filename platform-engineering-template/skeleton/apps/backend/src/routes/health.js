@@ -4,13 +4,21 @@ const router = Router();
 const startedAt = Date.now();
 let healthChecksTotal = 0;
 
-router.get('/health', (_req, res) => {
+// Extraction du traceId W3C (traceparent) pour vérifier la propagation frontend → backend
+function traceIdFromParent(header) {
+  const match = /^00-([0-9a-f]{32})-[0-9a-f]{16}-[0-9a-f]{2}$/i.exec(header || '');
+  return match ? match[1].toLowerCase() : undefined;
+}
+
+router.get('/health', (req, res) => {
   healthChecksTotal += 1;
+  const traceId = traceIdFromParent(req.headers.traceparent);
   res.status(200).json({
     status: 'ok',
     service: process.env.SERVICE_NAME || 'backend',
     uptime: Number(process.uptime().toFixed(2)),
     timestamp: new Date().toISOString(),
+    ...(traceId ? { traceId } : {}),
   });
 });
 

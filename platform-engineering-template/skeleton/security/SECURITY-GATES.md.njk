@@ -21,11 +21,16 @@ Ce document définit les contrôles **shift-left**, les rapports publiés en CI 
 
 ## 3. Règles de blocage et de promotion (6.3)
 
-- **DEV** : les scans sont publiés en artefacts ; `CRITICAL` remonté en alerte Slack.
-- **STAGING** : blocage si secret détecté par GitGuardian ou si Quality Gate SonarQube en `ERROR`.
-- **PROD** :
-  - `0` vulnérabilité **CRITICAL** avec correctif disponible (Trivy / Snyk).
-  - `0` secret exposé (GitGuardian).
-  - Quality Gate **SonarQube** = `PASSED`.
-  - Checkov : aucune violation critique de sécurité Kubernetes (root container, privileged).
+Les trois pipelines (GitHub Actions, GitLab CI, Jenkins) appliquent **les mêmes gates bloquantes** avant la construction/promotion des images et le déclenchement GitOps :
+
+- **Qualité** : lint, tests unitaires et build production réussis sur `frontend` et `backend`.
+- **SonarQube** : `-Dsonar.qualitygate.wait=true` (GitHub/GitLab) + `waitForQualityGate abortPipeline: true` (Jenkins) ; le job de build dépend du job SonarQube (GitHub `needs`, GitLab `stages`/`needs`).
+- **GitGuardian** : `ggshield secret scan ci --config-file security/ggshield.yaml` (`exit_zero: false`) → échec si secret détecté.
+- **Trivy** : `security/trivy.yaml` (`severity: CRITICAL,HIGH`, `ignore-unfixed: true`, `exit-code: 1`) sur filesystem **et** image Docker.
+- **Checkov** : `security/checkov.yaml` (`soft-fail: false`) sur Helm, Ansible et Kubernetes.
+- **Snyk** : `snyk test --all-projects --severity-threshold=high`.
+- **Rapports** : `trivy-fs-report.json`, `trivy-image-*.json`, `checkov-report.sarif`, `snyk-report.json`, artefacts de build/test publiés même en cas d'échec (`if: always()` / `when: always` / `post { always }`).
+- **Vault** : les secrets CI (`secret/data/platform/<app>/<env>/ci`) sont lus à l'exécution via `VAULT_ADDR` / `VAULT_TOKEN` avant push Harbor et analyse SonarQube.
+
+Pour un environnement donné (`dev` / `staging` / `prod`), le promoteur ArgoCD ne consomme que les tags d'images issus d'un pipeline vert ; les seuils ci-dessus constituent la politique de promotion unique.
 

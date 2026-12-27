@@ -61,6 +61,24 @@ lint_test_backend:
       - apps/backend/coverage/
       - apps/backend/test-results/
 
+vault_secrets:
+  stage: quality
+  image: node:20-alpine
+  script:
+    - |
+      if [ -n "$VAULT_ADDR" ] && [ -n "$VAULT_TOKEN" ]; then
+        curl -fsS -H "X-Vault-Token: ${VAULT_TOKEN}" \
+          "${VAULT_ADDR}/v1/secret/data/platform/${APP_NAME}/${ENVIRONMENT}/ci" \
+          | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); const s=d?.data?.data||{}; for(const [k,v] of Object.entries(s)) if(typeof v==="string" && /^[A-Z0-9_]+$/.test(k)) console.log(`${k}=${v}`);' > vault-secrets.env
+      else
+        : > vault-secrets.env
+      fi
+  artifacts:
+    when: always
+    expire_in: 5 minutes
+    paths:
+      - vault-secrets.env
+
 sonarqube_scan:
   stage: sonar
   image:
@@ -72,8 +90,8 @@ sonarqube_scan:
         -Dsonar.projectKey=${APP_NAME} \
         -Dsonar.sources=apps/frontend,apps/backend \
         -Dsonar.host.url=${SONAR_HOST_URL} \
-        -Dsonar.login=${SONAR_TOKEN}
-  allow_failure: true
+        -Dsonar.login=${SONAR_TOKEN} \
+        -Dsonar.qualitygate.wait=true
 
 trivy_fs_scan:
   stage: security
@@ -81,7 +99,7 @@ trivy_fs_scan:
     name: aquasec/trivy:latest
     entrypoint: [""]
   script:
-    - trivy fs --format json --output trivy-fs-report.json --severity CRITICAL,HIGH --exit-code 0 .
+    - trivy fs --config security/trivy.yaml --format json --output trivy-fs-report.json --severity CRITICAL,HIGH --exit-code 1 .
   artifacts:
     when: always
     expire_in: 14 days
@@ -92,7 +110,7 @@ checkov_scan:
   stage: security
   image: bridgecrew/checkov:latest
   script:
-    - checkov -d . --framework helm,ansible,kubernetes -o cli -o sarif --output-file-path console,checkov-report.sarif || true
+    - checkov -d . --config security/checkov.yaml --framework helm,ansible,kubernetes -o cli -o sarif --output-file-path console,checkov-report.sarif
   artifacts:
     when: always
     expire_in: 14 days
@@ -103,20 +121,18 @@ gitguardian_scan:
   stage: security
   image: gitguardian/ggshield:latest
   script:
-    - if [ -n "$GITGUARDIAN_API_KEY" ]; then ggshield secret scan ci || true; fi
-  allow_failure: true
+    - if [ -n "$GITGUARDIAN_API_KEY" ]; then ggshield secret scan ci --config-file security/ggshield.yaml; fi
 
 snyk_scan:
   stage: security
   image: node:20-alpine
   script:
-    - if [ -n "$SNYK_TOKEN" ]; then npx snyk test --all-projects --json-file-output=snyk-report.json || true; fi
+    - if [ -n "$SNYK_TOKEN" ]; then npx snyk test --all-projects --severity-threshold=high --json-file-output=snyk-report.json; fi
   artifacts:
     when: always
     expire_in: 14 days
     paths:
       - snyk-report.json
-  allow_failure: true
 
 build_push_images:
   stage: build
@@ -125,7 +141,18 @@ build_push_images:
     - docker:27-dind
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push"'
+  needs:
+    - job: vault_secrets
+      artifacts: true
+    - lint_test_frontend
+    - lint_test_backend
+    - sonarqube_scan
+    - trivy_fs_scan
+    - checkov_scan
+    - gitguardian_scan
+    - snyk_scan
   script:
+    - set -a; . ./vault-secrets.env; set +a
     - echo "$HARBOR_PASSWORD" | docker login "$HARBOR_HOST" -u "$HARBOR_USERNAME" --password-stdin
     - |
       for svc in frontend backend; do

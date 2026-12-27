@@ -3,7 +3,7 @@ severity:
   - CRITICAL
   - HIGH
 ignore-unfixed: true
-exit-code: 0
+exit-code: 1
 format: json
 skip-dirs:
   - node_modules

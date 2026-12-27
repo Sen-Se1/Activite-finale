@@ -18,6 +18,8 @@ git_repo_name: ${{ values.repoName }}
 ci_provider: ${{ values.ciProvider }}
 slack_channel: ${{ values.slackChannel }}
 enable_slack_notifications: ${{ values.enableSlackNotifications }}
+# Webhook Slack résolu depuis ansible-vault (vault_slack_webhook_url) ou env SLACK_WEBHOOK_URL
+slack_webhook_url: "{{ vault_slack_webhook_url | default(lookup('env', 'SLACK_WEBHOOK_URL') | default('', true), true) }}"
 
 harbor_host: ${{ values.harborHost }}
 harbor_project: ${{ values.appName }}

@@ -41,3 +41,24 @@
   delegate_to: localhost
   become: false
 
+- name: Configurer les notifications Slack ArgoCD (ConfigMap)
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'notifications-cm.yaml.j2') }}"
+    kubeconfig: "{{ k3s_kubeconfig_local_path }}"
+  delegate_to: localhost
+  become: false
+  when: enable_slack_notifications | default(false) | bool
+
+- name: Créer le secret du webhook Slack pour ArgoCD notifications
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'notifications-secret.yaml.j2') }}"
+    kubeconfig: "{{ k3s_kubeconfig_local_path }}"
+  delegate_to: localhost
+  become: false
+  no_log: true
+  when:
+    - enable_slack_notifications | default(false) | bool
+    - slack_webhook_url | default('') | length > 0
+

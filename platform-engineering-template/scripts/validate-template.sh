@@ -89,13 +89,14 @@ example = {
     "slackChannel": "#platform-notifications",
     "enableSlackNotifications": True, "k3sClusterName": "k3s-platform",
 }
-pattern = re.compile(r"\$\{\{\s*([a-zA-Z0-9_. ]+?)\s*\}\}")
+pattern = re.compile(r"\$\{\{\s*([a-zA-Z0-9_. |]+?)\s*\}\}")
 
 def substitute(text):
     text = re.sub(r"\{%-?\s*(raw|endraw)\s*-?%\}", "", text)
     def repl(match):
         expr = match.group(1).strip()
-        key = expr.split()[-1] if " or " in expr else expr
+        key = expr.split("||")[-1].strip() if "||" in expr else expr
+        key = key.split()[-1] if " or " in key else key
         if key.startswith("values."):
             key = key[len("values."):]
         return str(example.get(key, "PLACEHOLDER"))
