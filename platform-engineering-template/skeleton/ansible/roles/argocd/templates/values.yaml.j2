@@ -1,9 +1,12 @@
 # Values Helm ArgoCD — {{ app_name }} (T3.2/T3.4)
 global:
-  domain: argocd.{{ app_domain }}
+  domain: {{ platform_node_ip }}:{{ platform_ports.argocd }}
 server:
+  insecure: true
   service:
-    type: ClusterIP
+    type: NodePort
+    nodePortHttp: {{ platform_ports.argocd }}
+    nodePortHttps: {{ platform_ports.argocd + 1 }}
 application:
   source:
     repoURL: {{ argocd_repo_url }}

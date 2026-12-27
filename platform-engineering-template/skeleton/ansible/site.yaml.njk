@@ -55,6 +55,9 @@
   tags: [platform, tools]
   vars:
     k3s_cluster_ready: true
+    harbor_configure_api: true
+    vault_configure_api: true
+    sonarqube_configure_api: true
   roles:
     - role: harbor
       tags: [harbor, platform, tools]

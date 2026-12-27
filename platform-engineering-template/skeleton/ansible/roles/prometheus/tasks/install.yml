@@ -27,7 +27,7 @@
       - "{{ prometheus_config_dir }}/values.yaml"
     kubeconfig: "{{ k3s_kubeconfig_local_path }}"
     wait: true
-    wait_timeout: 5m0s
+    timeout: 5m0s
     state: present
   delegate_to: localhost
   become: false
@@ -37,6 +37,40 @@
     state: present
     src: "{{ prometheus_config_dir }}/servicemonitor.yaml"
     namespace: "{{ prometheus_namespace }}"
+    kubeconfig: "{{ k3s_kubeconfig_local_path }}"
+  delegate_to: localhost
+  become: false
+
+- name: Créer le namespace OpenTelemetry
+  kubernetes.core.k8s:
+    name: "{{ otel_namespace }}"
+    api_version: v1
+    kind: Namespace
+    state: present
+    kubeconfig: "{{ k3s_kubeconfig_local_path }}"
+  delegate_to: localhost
+  become: false
+
+- name: Déployer la ConfigMap OpenTelemetry Collector
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: otel-collector-config
+        namespace: "{{ otel_namespace }}"
+      data:
+        config.yaml: "{{ lookup('file', prometheus_config_dir + '/otel-collector-config.yaml') }}"
+    kubeconfig: "{{ k3s_kubeconfig_local_path }}"
+  delegate_to: localhost
+  become: false
+  notify: Restart otel-collector
+
+- name: Déployer le Deployment et le Service OpenTelemetry Collector
+  kubernetes.core.k8s:
+    state: present
+    src: "{{ prometheus_config_dir }}/otel-collector-deployment.yaml"
     kubeconfig: "{{ k3s_kubeconfig_local_path }}"
   delegate_to: localhost
   become: false

@@ -9,7 +9,7 @@ app_namespace: ${{ values.appName }}-${{ values.environment }}
 app_domain: ${{ values.domain }}
 k3s_cluster_name: ${{ values.k3sClusterName }}
 k3s_master_ip: "{{ hostvars[groups['masters'][0]].get('ansible_host', '127.0.0.1') if groups.get('masters') else '127.0.0.1' }}"
-k3s_server_url: "https://{{ k3s_master_ip }}:6443"
+k3s_server_url: "https://{{ platform_node_ip | default(k3s_master_ip) }}:6443"
 
 git_provider: ${{ values.gitProvider }}
 git_host: ${{ values.gitHost }}
@@ -21,7 +21,19 @@ enable_slack_notifications: ${{ values.enableSlackNotifications }}
 # Webhook Slack résolu depuis ansible-vault (vault_slack_webhook_url) ou env SLACK_WEBHOOK_URL
 slack_webhook_url: "{{ vault_slack_webhook_url | default(lookup('env', 'SLACK_WEBHOOK_URL') | default('', true), true) }}"
 
+# Exposition NodePort des UIs/API (accessible depuis l'hôte et les nœuds du cluster)
+platform_node_ip: "{{ lookup('env', 'PLATFORM_NODE_IP') | default(k3s_master_ip, true) }}"
+platform_ports:
+  harbor: 30080
+  argocd: 30443
+  jenkins: 30100
+  sonarqube: 30090
+  grafana: 30300
+  vault: 30200
+
 harbor_host: ${{ values.harborHost }}
+harbor_api_url: "http://{{ platform_node_ip }}:{{ platform_ports.harbor }}"
+harbor_ui_url: "{{ harbor_api_url }}"
 harbor_project: ${{ values.appName }}
 harbor_images:
   frontend: ${{ values.harborHost }}/${{ values.appName }}/${{ values.appName }}-frontend:${{ values.imageTag }}
@@ -33,11 +45,17 @@ vault_path_prefix: secret/data/platform/${{ values.appName }}/${{ values.environ
 vault_policy_name: ${{ values.appName }}-${{ values.environment }}-policy
 vault_kubernetes_auth_role: ${{ values.appName }}-${{ values.environment }}
 
+sonar_url: "http://{{ platform_node_ip }}:{{ platform_ports.sonarqube }}"
+argocd_url: "http://{{ platform_node_ip }}:{{ platform_ports.argocd }}"
+jenkins_url: "http://{{ platform_node_ip }}:{{ platform_ports.jenkins }}"
+grafana_url: "http://{{ platform_node_ip }}:{{ platform_ports.grafana }}"
+vault_ui_url: "http://{{ platform_node_ip }}:{{ platform_ports.vault }}"
+
 sonar_project_keys:
   frontend: ${{ values.appName }}-frontend
   backend: ${{ values.appName }}-backend
 grafana_dashboard_uid: ${{ values.appName }}-${{ values.environment }}-overview
-opentelemetry_collector_endpoint: http://otel-collector.observability.svc.cluster.local:4317
+opentelemetry_collector_endpoint: http://otel-collector.observability.svc.cluster.local:4318
 
 # Connexion SSH (surchargeable via env ou inventories/hosts.local.ini)
 ansible_user: "{{ lookup('env', 'ANSIBLE_USER') | default('ubuntu', true) }}"
@@ -54,3 +72,5 @@ k3s_kubeconfig_path: /etc/rancher/k3s/k3s.yaml
 k3s_kubeconfig_local_path: "{{ playbook_dir }}/generated/kubeconfig"
 # Passé à true par le rôle K3S une fois le cluster opérationnel (T3.3)
 k3s_cluster_ready: false
+# Fichier local (hors dépôt) où sont écrits les secrets générés pour GitHub Actions
+platform_secrets_file: "{{ lookup('env', 'HOME') | default('/tmp', true) }}/.platform-secrets.env"

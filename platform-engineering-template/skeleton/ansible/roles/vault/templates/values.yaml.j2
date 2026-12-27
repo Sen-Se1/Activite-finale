@@ -5,5 +5,8 @@ server:
   haEnabled: false
   dataStorage:
     storageClass: ""
+  service:
+    type: NodePort
+    nodePort: {{ platform_ports.vault }}
 ui:
   enabled: true

@@ -22,7 +22,21 @@
     mode: '0644'
   when: ansible_connection == 'local'
 
-- name: Installer et configurer Prometheus sur K3S
+- name: Rendu de otel-collector-config.yaml (prometheus)
+  ansible.builtin.template:
+    src: otel-collector-config.yaml.j2
+    dest: "{{ prometheus_config_dir }}/otel-collector-config.yaml"
+    mode: '0644'
+  when: ansible_connection == 'local'
+
+- name: Rendu de otel-collector-deployment.yaml (prometheus)
+  ansible.builtin.template:
+    src: otel-collector-deployment.yaml.j2
+    dest: "{{ prometheus_config_dir }}/otel-collector-deployment.yaml"
+    mode: '0644'
+  when: ansible_connection == 'local'
+
+- name: Installer et configurer Prometheus et l'OpenTelemetry Collector sur K3S
   ansible.builtin.include_tasks: install.yml
   when: k3s_cluster_ready | default(false) | bool
-  tags: [prometheus, install]
+  tags: [prometheus, opentelemetry, observability, install]

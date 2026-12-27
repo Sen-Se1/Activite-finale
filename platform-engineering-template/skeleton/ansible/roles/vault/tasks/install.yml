@@ -1,5 +1,5 @@
 ---
-# Installation et configuration de HashiCorp Vault sur K3S via Helm (T3.4)
+# Installation, initialisation et configuration de HashiCorp Vault sur K3S via Helm (T3.4/T8.1)
 - name: Ajouter le dépôt Helm HashiCorp
   kubernetes.core.helm_repository:
     name: hashicorp
@@ -27,7 +27,7 @@
       - "{{ vault_config_dir }}/values.yaml"
     kubeconfig: "{{ k3s_kubeconfig_local_path }}"
     wait: true
-    wait_timeout: 5m0s
+    timeout: 5m0s
     state: present
   delegate_to: localhost
   become: false
@@ -47,7 +47,97 @@
   delegate_to: localhost
   become: false
 
+- name: Attendre que l'API Vault réponde
+  ansible.builtin.uri:
+    url: "{{ vault_addr }}/v1/sys/health"
+    method: GET
+    status_code: [200, 429, 472, 473, 501, 503]
+    return_content: true
+  register: vault_health
+  until: vault_health.status | default(-1) in [200, 429, 472, 473, 501, 503]
+  retries: 30
+  delay: 5
+  ignore_errors: true
+  delegate_to: localhost
+  become: false
+
+- name: Rechercher un secret d'initialisation Vault existant
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Secret
+    name: vault-init-credentials
+    namespace: "{{ vault_namespace }}"
+    kubeconfig: "{{ k3s_kubeconfig_local_path }}"
+  register: vault_init_secret
+  delegate_to: localhost
+  become: false
+
+- name: Initialiser Vault (1 clé de récupération, seuil 1)
+  ansible.builtin.uri:
+    url: "{{ vault_addr }}/v1/sys/init"
+    method: POST
+    body_format: json
+    body:
+      secret_shares: 1
+      secret_threshold: 1
+    status_code: 200
+    return_content: true
+  register: vault_init_result
+  when: vault_health.status == 501 and vault_init_secret.resources | length == 0
+  delegate_to: localhost
+  become: false
+  no_log: true
+
+- name: Stocker la clé de déverrouillage et le root token dans un Secret K8s (hors dépôt)
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ k3s_kubeconfig_local_path }}"
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: vault-init-credentials
+        namespace: "{{ vault_namespace }}"
+      type: Opaque
+      stringData:
+        unseal_key: "{{ vault_init_result.json['keys_base64'][0] }}"
+        root_token: "{{ vault_init_result.json['root_token'] }}"
+  when: vault_init_result.json is defined
+  delegate_to: localhost
+  become: false
+  no_log: true
+
+- name: Charger les identifiants Vault en mémoire
+  ansible.builtin.set_fact:
+    vault_unseal_key: "{{ (vault_init_secret.resources[0].data['unseal_key'] | b64decode) if vault_init_secret.resources | length > 0 else vault_init_result.json['keys_base64'][0] }}"
+    vault_runtime_root_token: "{{ (vault_init_secret.resources[0].data['root_token'] | b64decode) if vault_init_secret.resources | length > 0 else vault_init_result.json['root_token'] }}"
+  no_log: true
+
+- name: Déverrouiller Vault si scellé
+  ansible.builtin.uri:
+    url: "{{ vault_addr }}/v1/sys/unseal"
+    method: POST
+    body_format: json
+    body:
+      key: "{{ vault_unseal_key }}"
+    status_code: 200
+  when: vault_health.status == 501 or (vault_health.json is defined and vault_health.json.sealed | default(false))
+  delegate_to: localhost
+  become: false
+  no_log: true
+
+- name: Exporter le root token Vault dans le fichier local de secrets
+  ansible.builtin.lineinfile:
+    path: "{{ platform_secrets_file }}"
+    regexp: "^VAULT_ROOT_TOKEN="
+    line: "VAULT_ROOT_TOKEN={{ vault_runtime_root_token }}"
+    mode: '0600'
+    create: true
+  when: vault_configure_api | default(false) | bool
+  delegate_to: localhost
+  become: false
+  no_log: true
+
 - name: Configurer moteur KV, policies et auth Kubernetes Vault
   ansible.builtin.include_tasks: configure.yml
   when: vault_configure_api | default(false) | bool
-

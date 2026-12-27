@@ -62,7 +62,7 @@
       policies:
         - "{{ vault_policy_name | default(app_name + '-' + app_environment + '-policy') }}"
       ttl: "1h"
-    status_code: [204]
+    status_code: [200, 204]
   delegate_to: localhost
   become: false
   no_log: true

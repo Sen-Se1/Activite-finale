@@ -69,3 +69,4 @@
   when:
     - ansible_connection == 'local'
     - k3s_cluster_ready | default(false) | bool
+    - not (k3s_kubeconfig_local_path is file)

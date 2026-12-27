@@ -3,7 +3,7 @@
 # Active quand harbor_configure_api: true et que Harbor est accessible
 - name: Créer le projet Harbor pour l'application
   ansible.builtin.uri:
-    url: "{{ harbor_scheme | default('http') }}://{{ harbor_host }}/api/v2.0/projects"
+    url: "{{ harbor_api_url | default(harbor_ui_url) }}/api/v2.0/projects"
     method: POST
     user: admin
     password: "{{ harbor_admin_password }}"
@@ -23,7 +23,7 @@
 
 - name: Créer le compte robot CI/CD Harbor (push/pull)
   ansible.builtin.uri:
-    url: "{{ harbor_scheme | default('http') }}://{{ harbor_host }}/api/v2.0/robots"
+    url: "{{ harbor_api_url | default(harbor_ui_url) }}/api/v2.0/robots"
     method: POST
     user: admin
     password: "{{ harbor_admin_password }}"
@@ -50,3 +50,23 @@
   become: false
   no_log: true
 
+- name: Exporter les identifiants Harbor dans le fichier local de secrets
+  ansible.builtin.lineinfile:
+    path: "{{ platform_secrets_file }}"
+    regexp: "^{{ item.key }}="
+    line: "{{ item.key }}={{ item.value }}"
+    mode: '0600'
+    create: true
+  loop:
+    - key: HARBOR_URL
+      value: "{{ harbor_ui_url }}"
+    - key: HARBOR_USERNAME
+      value: "{{ harbor_robot_result.json.name | default(harbor_robot_account) }}"
+    - key: HARBOR_PASSWORD
+      value: "{{ harbor_robot_result.json.secret | default(harbor_admin_password) }}"
+    - key: HARBOR_ADMIN_PASSWORD
+      value: "{{ harbor_admin_password }}"
+  when: harbor_robot_result.json is defined
+  delegate_to: localhost
+  become: false
+  no_log: true

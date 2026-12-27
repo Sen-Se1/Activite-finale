@@ -1,3 +1,10 @@
 ---
 # Handlers génériques importés (Reload systemd, Restart service, Apply manifest, Helm upgrade)
 - ansible.builtin.import_tasks: "{{ role_path }}/../../handlers/main.yml"
+
+- name: Restart otel-collector
+  ansible.builtin.command:
+    cmd: "kubectl -n {{ otel_namespace }} rollout restart deployment/otel-collector --kubeconfig {{ k3s_kubeconfig_local_path }}"
+  changed_when: true
+  delegate_to: localhost
+  become: false
