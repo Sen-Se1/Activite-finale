@@ -22,6 +22,18 @@
     mode: '0644'
   when: ansible_connection == 'local'
 
+- name: Chargement du JSON du dashboard Grafana
+  ansible.builtin.set_fact:
+    dashboard_overview_json: "{{ lookup('file', grafana_config_dir + '/dashboard-overview.json') }}"
+  when: ansible_connection == 'local'
+
+- name: Rendu de la ConfigMap du dashboard Grafana
+  ansible.builtin.template:
+    src: dashboard-configmap.yaml.j2
+    dest: "{{ grafana_config_dir }}/dashboard-configmap.yaml"
+    mode: '0644'
+  when: ansible_connection == 'local'
+
 - name: Installer et configurer Grafana sur K3S
   ansible.builtin.include_tasks: install.yml
   when: k3s_cluster_ready | default(false) | bool

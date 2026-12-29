@@ -1,0 +1,22 @@
+# Values Helm Tempo — backend de traces pour OpenTelemetry (T10.3/T10.4)
+tempo:
+  memBallastSizeMbs: 128
+  reportingEnabled: false
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 512Mi
+  retention: 24h
+storage:
+  trace:
+    backend: local
+    local:
+      path: /var/tempo/traces
+persistence:
+  enabled: true
+  size: 2Gi
+service:
+  type: ClusterIP

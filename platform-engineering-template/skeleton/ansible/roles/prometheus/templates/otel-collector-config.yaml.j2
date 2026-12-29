@@ -1,4 +1,4 @@
-# Configuration OpenTelemetry Collector — {{ app_name }} (T10.3)
+# Configuration OpenTelemetry Collector — {{ app_name }} (T10.3/T10.4)
 receivers:
   otlp:
     protocols:
@@ -12,19 +12,33 @@ processors:
     timeout: 5s
     send_batch_size: 1024
 
+connectors:
+  spanmetrics:
+    histogram:
+      explicit:
+        buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]
+    dimensions:
+      - name: http.method
+      - name: http.status_code
+    metrics_expiration: 5m
+
 exporters:
   debug:
     verbosity: basic
   prometheus:
     endpoint: 0.0.0.0:8889
+  otlp/tempo:
+    endpoint: tempo.{{ prometheus_namespace | default('monitoring') }}.svc.cluster.local:4317
+    tls:
+      insecure: true
 
 service:
   pipelines:
     traces:
       receivers: [otlp]
       processors: [batch]
-      exporters: [debug]
+      exporters: [debug, otlp/tempo, spanmetrics]
     metrics:
-      receivers: [otlp]
+      receivers: [otlp, spanmetrics]
       processors: [batch]
       exporters: [prometheus]

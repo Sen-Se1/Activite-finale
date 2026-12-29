@@ -1,6 +1,12 @@
 ---
 # Configuration automatique de SonarQube via API HTTP (T9.1)
 # Active quand sonarqube_configure_api: true
+- name: Vérifier qu'un mot de passe admin non vide est fourni (env SONARQUBE_ADMIN_PASSWORD ou vault)
+  ansible.builtin.assert:
+    that:
+      - sonarqube_admin_password | default('') | length >= 8
+    fail_msg: "Définir SONARQUBE_ADMIN_PASSWORD (ou vault_sonarqube_admin_password) — jamais vide."
+
 - name: Vérifier si le mot de passe admin par défaut est encore actif
   ansible.builtin.uri:
     url: "{{ sonarqube_url }}/api/authentication/validate"
@@ -27,8 +33,25 @@
       login: admin
       previousPassword: admin
       password: "{{ sonarqube_admin_password }}"
-    status_code: [204]
+    status_code: [200, 204]
   when: sonar_default_password.json.valid | default(false) | bool
+  delegate_to: localhost
+  become: false
+  no_log: true
+
+- name: Vérifier l'authentification admin SonarQube avec le mot de passe cible
+  ansible.builtin.uri:
+    url: "{{ sonarqube_url }}/api/authentication/validate"
+    method: GET
+    user: "{{ sonarqube_admin_user | default('admin') }}"
+    password: "{{ sonarqube_admin_password }}"
+    force_basic_auth: true
+    return_content: true
+    status_code: [200]
+  register: sonar_auth_check
+  until: sonar_auth_check.json.valid | default(false) | bool
+  retries: 15
+  delay: 4
   delegate_to: localhost
   become: false
   no_log: true
@@ -52,6 +75,21 @@
   become: false
   no_log: true
 
+- name: Révoquer l'ancien token CI SonarQube s'il existe (idempotence)
+  ansible.builtin.uri:
+    url: "{{ sonarqube_url }}/api/user_tokens/revoke"
+    method: POST
+    user: "{{ sonarqube_admin_user | default('admin') }}"
+    password: "{{ sonarqube_admin_password }}"
+    force_basic_auth: true
+    body_format: form-urlencoded
+    body:
+      name: "{{ app_name }}-ci-token"
+    status_code: [200, 400, 404]
+  delegate_to: localhost
+  become: false
+  no_log: true
+
 - name: Générer un token d'analyse CI/CD SonarQube
   ansible.builtin.uri:
     url: "{{ sonarqube_url }}/api/user_tokens/generate"
@@ -62,13 +100,36 @@
     body_format: form-urlencoded
     body:
       name: "{{ app_name }}-ci-token"
-    status_code: [200, 400]
+    status_code: [200]
+    return_content: true
   register: sonar_token_result
   delegate_to: localhost
   become: false
   no_log: true
 
-- name: Exporter l'URL et le token SonarQube dans le fichier local de secrets
+- name: Vérifier que le token SonarQube a bien été généré
+  ansible.builtin.assert:
+    that:
+      - sonar_token_result.json.token is defined
+      - sonar_token_result.json.token | length > 10
+
+- name: S'assurer que Sonar way est la Quality Gate par défaut
+  ansible.builtin.uri:
+    url: "{{ sonarqube_url }}/api/qualitygates/set_default"
+    method: POST
+    user: "{{ sonarqube_admin_user | default('admin') }}"
+    password: "{{ sonarqube_admin_password }}"
+    force_basic_auth: true
+    body_format: form-urlencoded
+    body:
+      id: "1"
+    status_code: [200, 204, 400]
+  delegate_to: localhost
+  become: false
+  no_log: true
+  ignore_errors: true
+
+- name: Exporter l'URL, le mot de passe admin et le token SonarQube dans le fichier local de secrets
   ansible.builtin.lineinfile:
     path: "{{ platform_secrets_file }}"
     regexp: "^{{ item.key }}="
@@ -79,9 +140,9 @@
     - key: SONAR_HOST_URL
       value: "{{ sonarqube_url }}"
     - key: SONAR_TOKEN
-      value: "{{ sonar_token_result.json.token | default('') }}"
-  when: sonar_token_result.json is defined and sonar_token_result.json.token is defined
+      value: "{{ sonar_token_result.json.token }}"
+    - key: SONARQUBE_ADMIN_PASSWORD
+      value: "{{ sonarqube_admin_password }}"
   delegate_to: localhost
   become: false
   no_log: true
-

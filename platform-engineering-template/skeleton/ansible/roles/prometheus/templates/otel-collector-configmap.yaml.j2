@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: otel-collector-config
+  namespace: {{ otel_namespace }}
+data:
+  config.yaml: |
+{{ otel_collector_config | indent(4, true) }}

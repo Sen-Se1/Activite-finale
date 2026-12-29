@@ -4,7 +4,7 @@ prometheus_namespace: monitoring
 prometheus_chart_ref: prometheus-community/kube-prometheus-stack
 prometheus_retention: 5d
 otel_namespace: observability
-otel_collector_image: otel/opentelemetry-collector:0.114.0
+otel_collector_image: otel/opentelemetry-collector-contrib:0.114.0
 prometheus_service_monitors:
   - "{{ app_name }}-frontend"
   - "{{ app_name }}-backend"

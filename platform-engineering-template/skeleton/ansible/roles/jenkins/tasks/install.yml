@@ -21,6 +21,7 @@
   kubernetes.core.helm:
     name: jenkins
     chart_ref: "{{ jenkins_chart_ref }}"
+    chart_version: "{{ jenkins_chart_version | default(omit) }}"
     release_namespace: "{{ jenkins_namespace }}"
     create_namespace: true
     values_files:

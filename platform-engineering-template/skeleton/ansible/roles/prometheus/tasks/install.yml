@@ -54,14 +54,7 @@
 - name: Déployer la ConfigMap OpenTelemetry Collector
   kubernetes.core.k8s:
     state: present
-    definition:
-      apiVersion: v1
-      kind: ConfigMap
-      metadata:
-        name: otel-collector-config
-        namespace: "{{ otel_namespace }}"
-      data:
-        config.yaml: "{{ lookup('file', prometheus_config_dir + '/otel-collector-config.yaml') }}"
+    src: "{{ prometheus_config_dir }}/otel-collector-configmap.yaml"
     kubeconfig: "{{ k3s_kubeconfig_local_path }}"
   delegate_to: localhost
   become: false
@@ -74,4 +67,41 @@
     kubeconfig: "{{ k3s_kubeconfig_local_path }}"
   delegate_to: localhost
   become: false
+
+- name: Ajouter le dépôt Helm Grafana (Tempo)
+  kubernetes.core.helm_repository:
+    name: grafana
+    repo_url: "{{ grafana_helm_repo_url | default('https://grafana.github.io/helm-charts') }}"
+  delegate_to: localhost
+  become: false
+
+- name: Installer ou mettre à jour Tempo via Helm (backend de traces)
+  kubernetes.core.helm:
+    name: tempo
+    chart_ref: grafana/tempo
+    release_namespace: "{{ prometheus_namespace }}"
+    create_namespace: true
+    values_files:
+      - "{{ prometheus_config_dir }}/tempo-values.yaml"
+    kubeconfig: "{{ k3s_kubeconfig_local_path }}"
+    wait: true
+    timeout: 5m0s
+    state: present
+  delegate_to: localhost
+  become: false
+
+- name: Appliquer le ServiceMonitor OpenTelemetry Collector
+  kubernetes.core.k8s:
+    state: present
+    src: "{{ prometheus_config_dir }}/servicemonitor-otel.yaml"
+    kubeconfig: "{{ k3s_kubeconfig_local_path }}"
+  delegate_to: localhost
+  become: false
+
+- name: Redémarrer OpenTelemetry Collector pour prendre en compte la nouvelle config
+  ansible.builtin.command:
+    cmd: "kubectl -n {{ otel_namespace }} rollout restart deployment/otel-collector --kubeconfig {{ k3s_kubeconfig_local_path }}"
+  delegate_to: localhost
+  become: false
+  changed_when: true
 

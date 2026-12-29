@@ -69,7 +69,7 @@ app.kubernetes.io/managed-by: argocd
 | Projet Harbor | `<appName>` (créé automatiquement) | `portfolio` |
 | Image frontend | `<harborHost>/<appName>/<appName>-frontend:<imageTag>` | `harbor.local/portfolio/portfolio-frontend:1.0.0` |
 | Image backend | `<harborHost>/<appName>/<appName>-backend:<imageTag>` | `harbor.local/portfolio/portfolio-backend:1.0.0` |
-| Compte robot Harbor | `robot$<appName>-ci` (droits push/pull sur le projet) | `robot$portfolio-ci` |
+| Compte robot Harbor | `robot$<appName>+ci` (compte robot projet Harbor, droits push/pull sur `<appName>` uniquement) | `robot$portfolio+ci` |
 | Dockerfile | `apps/frontend/Dockerfile`, `apps/backend/Dockerfile` | — |
 
 Règle : Kubernetes **ne tire jamais** d’image depuis Docker Hub ; toutes les images proviennent de Harbor (via `values.yaml`).

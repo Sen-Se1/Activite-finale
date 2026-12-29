@@ -1,6 +1,23 @@
 ---
 # Configuration automatique Harbor via API v2.0 (T7.2)
 # Active quand harbor_configure_api: true et que Harbor est accessible
+- name: Générer un secret aléatoire en mémoire pour le compte robot (jamais en clair dans les fichiers)
+  ansible.builtin.set_fact:
+    harbor_robot_secret_value: "{{ lookup('password', '/dev/null length=28 chars=ascii_letters,digits') }}"
+  no_log: true
+
+- name: Attendre que l'API Harbor réponde
+  ansible.builtin.uri:
+    url: "{{ harbor_api_url | default(harbor_ui_url) }}/api/v2.0/health"
+    method: GET
+    status_code: [200]
+  register: harbor_health_check
+  until: harbor_health_check.status == 200
+  retries: 20
+  delay: 5
+  delegate_to: localhost
+  become: false
+
 - name: Créer le projet Harbor pour l'application
   ansible.builtin.uri:
     url: "{{ harbor_api_url | default(harbor_ui_url) }}/api/v2.0/projects"
@@ -14,14 +31,13 @@
       public: "{{ harbor_project_public | default(false) | bool }}"
       metadata:
         auto_scan: "true"
-        severity: "high"
     status_code: [201, 409]
     validate_certs: "{{ harbor_validate_certs | default(false) | bool }}"
   delegate_to: localhost
   become: false
   no_log: true
 
-- name: Créer le compte robot CI/CD Harbor (push/pull)
+- name: Créer le compte robot CI/CD Harbor (push/pull sur le projet uniquement)
   ansible.builtin.uri:
     url: "{{ harbor_api_url | default(harbor_ui_url) }}/api/v2.0/robots"
     method: POST
@@ -30,9 +46,10 @@
     force_basic_auth: true
     body_format: json
     body:
-      name: "{{ harbor_robot_name | default(app_name + '-ci') }}"
+      name: "{{ harbor_robot_name | default('ci') }}"
       level: project
       duration: 365
+      secret: "{{ harbor_robot_secret_value }}"
       permissions:
         - kind: project
           namespace: "{{ harbor_project | default(app_name) }}"
@@ -45,7 +62,63 @@
               action: read
     status_code: [201, 409]
     validate_certs: "{{ harbor_validate_certs | default(false) | bool }}"
-  register: harbor_robot_result
+  register: harbor_robot_create
+  delegate_to: localhost
+  become: false
+  no_log: true
+
+- name: Retrouver l'identifiant du robot existant si déjà présent (409)
+  ansible.builtin.uri:
+    url: "{{ harbor_api_url | default(harbor_ui_url) }}/api/v2.0/robots?page_size=100"
+    method: GET
+    user: admin
+    password: "{{ harbor_admin_password }}"
+    force_basic_auth: true
+    return_content: true
+    status_code: [200]
+    validate_certs: "{{ harbor_validate_certs | default(false) | bool }}"
+  register: harbor_robots_list
+  when: harbor_robot_create.status == 409
+  delegate_to: localhost
+  become: false
+  no_log: true
+
+- name: Mettre à jour le secret du robot existant (sans jamais retomber sur le mot de passe admin)
+  ansible.builtin.uri:
+    url: "{{ harbor_api_url | default(harbor_ui_url) }}/api/v2.0/robots/{{ item.id }}"
+    method: PATCH
+    user: admin
+    password: "{{ harbor_admin_password }}"
+    force_basic_auth: true
+    body_format: json
+    body:
+      secret: "{{ harbor_robot_secret_value }}"
+    status_code: [200]
+    validate_certs: "{{ harbor_validate_certs | default(false) | bool }}"
+  loop: "{{ harbor_robots_list.json | default([]) | selectattr('name', 'equalto', 'robot$' ~ (harbor_project | default(app_name)) ~ '+' ~ (harbor_robot_name | default('ci'))) | list }}"
+  delegate_to: localhost
+  become: false
+  no_log: true
+
+- name: Déterminer le nom complet du compte robot Harbor
+  ansible.builtin.set_fact:
+    harbor_robot_full_name: "{{ harbor_robot_create.json.name if harbor_robot_create.status == 201 else ('robot$' ~ (harbor_project | default(app_name)) ~ '+' ~ (harbor_robot_name | default('ci'))) }}"
+  no_log: true
+
+- name: Vérifier l'authentification du compte robot sur le registre Harbor (token service)
+  ansible.builtin.uri:
+    url: "{{ harbor_api_url | default(harbor_ui_url) }}/service/token?service=harbor-registry&scope=repository:{{ harbor_project | default(app_name) }}/check:pull"
+    method: GET
+    user: "{{ harbor_robot_full_name }}"
+    password: "{{ harbor_robot_secret_value }}"
+    force_basic_auth: true
+    return_content: true
+    status_code: [200]
+    validate_certs: "{{ harbor_validate_certs | default(false) | bool }}"
+  register: harbor_robot_token_check
+  until: harbor_robot_token_check.json.token is defined
+  retries: 5
+  delay: 3
   delegate_to: localhost
   become: false
   no_log: true
@@ -61,12 +134,11 @@
     - key: HARBOR_URL
       value: "{{ harbor_ui_url }}"
     - key: HARBOR_USERNAME
-      value: "{{ harbor_robot_result.json.name | default(harbor_robot_account) }}"
+      value: "{{ harbor_robot_full_name }}"
     - key: HARBOR_PASSWORD
-      value: "{{ harbor_robot_result.json.secret | default(harbor_admin_password) }}"
+      value: "{{ harbor_robot_secret_value }}"
     - key: HARBOR_ADMIN_PASSWORD
       value: "{{ harbor_admin_password }}"
-  when: harbor_robot_result.json is defined
   delegate_to: localhost
   become: false
   no_log: true

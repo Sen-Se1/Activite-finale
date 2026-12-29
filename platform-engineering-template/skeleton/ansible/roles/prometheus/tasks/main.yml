@@ -22,10 +22,36 @@
     mode: '0644'
   when: ansible_connection == 'local'
 
+- name: Rendu de servicemonitor-otel.yaml (prometheus)
+  ansible.builtin.template:
+    src: servicemonitor-otel.yaml.j2
+    dest: "{{ prometheus_config_dir }}/servicemonitor-otel.yaml"
+    mode: '0644'
+  when: ansible_connection == 'local'
+
+- name: Rendu de tempo-values.yaml (prometheus)
+  ansible.builtin.template:
+    src: tempo-values.yaml.j2
+    dest: "{{ prometheus_config_dir }}/tempo-values.yaml"
+    mode: '0644'
+  when: ansible_connection == 'local'
+
 - name: Rendu de otel-collector-config.yaml (prometheus)
   ansible.builtin.template:
     src: otel-collector-config.yaml.j2
     dest: "{{ prometheus_config_dir }}/otel-collector-config.yaml"
+    mode: '0644'
+  when: ansible_connection == 'local'
+
+- name: Chargement de la configuration OpenTelemetry Collector
+  ansible.builtin.set_fact:
+    otel_collector_config: "{{ lookup('file', prometheus_config_dir + '/otel-collector-config.yaml') }}"
+  when: ansible_connection == 'local'
+
+- name: Rendu de la ConfigMap OpenTelemetry Collector
+  ansible.builtin.template:
+    src: otel-collector-configmap.yaml.j2
+    dest: "{{ prometheus_config_dir }}/otel-collector-configmap.yaml"
     mode: '0644'
   when: ansible_connection == 'local'
 

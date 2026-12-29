@@ -38,7 +38,8 @@ harbor_project: ${{ values.appName }}
 harbor_images:
   frontend: ${{ values.harborHost }}/${{ values.appName }}/${{ values.appName }}-frontend:${{ values.imageTag }}
   backend: ${{ values.harborHost }}/${{ values.appName }}/${{ values.appName }}-backend:${{ values.imageTag }}
-harbor_robot_account: robot${{ values.appName }}-ci
+harbor_robot_name: ci
+harbor_robot_account: robot$${{ values.appName }}+ci
 
 vault_kv_mount: secret
 vault_path_prefix: secret/data/platform/${{ values.appName }}/${{ values.environment }}

@@ -1,25 +1,31 @@
-# Values Helm Grafana — {{ app_name }} (T3.2/T3.4)
+# Values Helm Grafana — {{ app_name }} (T3.2/T3.4/T10.2)
 adminUser: {{ grafana_admin_user }}
 adminPassword: "{{ vault_grafana_admin_password | default(lookup('env', 'GRAFANA_ADMIN_PASSWORD') | default('', true), true) }}"
 service:
   type: NodePort
-  nodePort: {{ platform_ports.grafana }}
+  nodePort: {{ platform_ports.grafana | default(30300) }}
 datasources:
   datasources.yaml:
     apiVersion: 1
     datasources:
       - name: {{ grafana_datasource }}
+        uid: prometheus
         type: prometheus
-        url: http://prometheus-operated.monitoring.svc:9090
+        url: http://prometheus-operated.{{ prometheus_namespace | default('monitoring') }}.svc:9090
         isDefault: true
-dashboardProviders:
-  dashboardproviders.yaml:
-    apiVersion: 1
-    providers:
-      - name: platform
-        orgId: 1
-        folder: Platform
-        type: file
-        disableDeletion: false
-        options:
-          path: /var/lib/grafana/dashboards/platform
+      - name: Tempo
+        uid: tempo
+        type: tempo
+        url: http://tempo.{{ prometheus_namespace | default('monitoring') }}.svc:3200
+        isDefault: false
+        jsonData:
+          httpMethod: GET
+          serviceMap:
+            datasourceUid: prometheus
+# Sidecar provisionne automatiquement les ConfigMap etiquetes grafana_dashboard: "1"
+sidecar:
+  dashboards:
+    enabled: true
+    label: grafana_dashboard
+    labelValue: "1"
+    searchNamespace: "{{ grafana_namespace }}"

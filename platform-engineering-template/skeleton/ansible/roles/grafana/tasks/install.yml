@@ -36,16 +36,7 @@
   kubernetes.core.k8s:
     state: present
     kubeconfig: "{{ k3s_kubeconfig_local_path }}"
-    definition:
-      apiVersion: v1
-      kind: ConfigMap
-      metadata:
-        name: grafana-dashboard-overview
-        namespace: "{{ grafana_namespace }}"
-        labels:
-          grafana_dashboard: "1"
-      data:
-        dashboard-overview.json: "{{ lookup('file', grafana_config_dir + '/dashboard-overview.json') }}"
+    src: "{{ grafana_config_dir }}/dashboard-configmap.yaml"
   delegate_to: localhost
   become: false
 
