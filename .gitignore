@@ -1,4 +1,5 @@
 .env
-Activité finale - Création d’une Internal Developer Platform avec Backstage.pdf
 # Backstage extension deps (install locally, see backstage-extensions/README.md)
 backstage-extensions/node_modules/
+accounts.txt
+techdocs-workdir/

@@ -34,7 +34,7 @@ services:
       # Doc TechDocs du template montée directement depuis l'hôte (pas de copie figée)
       - ./platform-engineering-template/docs:/app/platform-engineering-template/docs
       # Répertoire de travail partagé hôte/conteneur pour le générateur TechDocs (Docker)
-      - /tmp/opencode/techdocs:/tmp/opencode/techdocs
+      - ./techdocs-workdir:/tmp/opencode/techdocs
       - /var/run/docker.sock:/var/run/docker.sock
 
 volumes:
