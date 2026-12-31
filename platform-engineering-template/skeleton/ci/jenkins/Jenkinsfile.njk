@@ -1,4 +1,3 @@
-// Jenkinsfile déclaratif — ${{ values.appName }}
 pipeline {
   agent any
 
@@ -11,7 +10,6 @@ pipeline {
     IMAGE_TAG      = "${env.GIT_COMMIT?.take(7) ?: env.BUILD_NUMBER}"
     SLACK_CHANNEL  = "${{ values.slackChannel }}"
 
-    // Credentials Jenkins requis (Manage Jenkins → Credentials)
     HARBOR_CREDS        = credentials('harbor-robot-creds')
     SONAR_TOKEN         = credentials('sonar-token')
     VAULT_TOKEN         = credentials('vault-token')
@@ -30,7 +28,6 @@ pipeline {
 
     stage('Vault Secrets') {
       steps {
-        // Chemins KV v2 : secret/data/platform/<app>/<env>/{frontend,backend,ci}
         sh '''
           curl -fsS -H "X-Vault-Token: ${VAULT_TOKEN}" \
             "${VAULT_ADDR}/v1/secret/data/platform/${APP_NAME}/${ENVIRONMENT}/ci" \
@@ -76,7 +73,6 @@ pipeline {
               -Dsonar.qualitygate.wait=true
           '''
         }
-        // Quality Gate bloque la promotion des artefacts (T9.2)
         timeout(time: 10, unit: 'MINUTES') {
           waitForQualityGate abortPipeline: true
         }
@@ -85,7 +81,6 @@ pipeline {
 
     stage('Security Scans') {
       steps {
-        // Gates de sécurité partagées (cf. security/SECURITY-GATES.md)
         sh 'ggshield secret scan ci --config-file security/ggshield.yaml'
         sh 'trivy fs --config security/trivy.yaml --format json --output trivy-fs-report.json --severity CRITICAL,HIGH --exit-code 1 .'
         sh 'checkov -d . --config security/checkov.yaml --framework helm,ansible,kubernetes -o cli -o sarif --output-file-path console,checkov-report.sarif'

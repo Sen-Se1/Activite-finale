@@ -1,6 +1,3 @@
-{{/*
-Helpers standards pour le chart backend
-*/}}
 {{- define "backend.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}

@@ -1,4 +1,3 @@
-# Configuration Trivy (filesystem & images Docker)
 severity:
   - CRITICAL
   - HIGH

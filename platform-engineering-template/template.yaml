@@ -22,15 +22,8 @@ metadata:
     backstage.io/techdocs-ref: dir:./docs
 
 spec:
-  # Identité guest active de la stack locale (cohérent avec examples/org.yaml)
   owner: user:development/guest
   type: service
-
-  # ---------------------------------------------------------------------------
-  # FORMULAIRE (1.2)
-  # Validation JSON Schema : required, pattern (noms, emails, URLs), enum,
-  # bornes numériques, additionalProperties: false et règles conditionnelles.
-  # ---------------------------------------------------------------------------
   parameters:
     - title: Informations de l'application
       type: object
@@ -175,13 +168,6 @@ spec:
           default: k3s-platform
           pattern: '^[a-z0-9-]+$'
 
-  # ---------------------------------------------------------------------------
-  # ÉTAPES (1.2 + 2.1)
-  # Création automatique du dépôt GitHub (publish:github) ou GitLab (publish:gitlab),
-  # enregistrement catalogue et génération de la structure complète.
-  # Les étapes Ansible/Helm/CI/CD/observabilité sont alimentées par skeleton/
-  # et complétées dans les tâches T2 → T11.
-  # ---------------------------------------------------------------------------
   steps:
     - id: logConfig
       name: Récapitulatif de la configuration
@@ -242,8 +228,6 @@ spec:
           - express
           - k3s
           - argocd
-        # Connexions Harbor / Vault / SonarQube / Slack injectées via repo.secrets
-        # et repoVariables en T5.5 une fois les credentials provisionnés.
 
     - id: ensureGitlabGroup
       name: Créer le groupe/namespace GitLab si absent

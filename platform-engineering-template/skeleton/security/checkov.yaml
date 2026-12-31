@@ -1,4 +1,3 @@
-# Configuration Checkov (IaC : Helm, Ansible, Kubernetes)
 framework:
   - helm
   - ansible

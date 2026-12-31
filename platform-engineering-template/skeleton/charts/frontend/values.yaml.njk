@@ -1,4 +1,3 @@
-# Valeurs par défaut du chart frontend (${{ values.appName }})
 replicaCount: ${{ values.replicas }}
 
 image:
@@ -32,19 +31,13 @@ ingress:
   #    hosts:
   #      - ${{ values.appName }}.${{ values.domain }}
 
-# Variables d'environnement injectées via ConfigMap
 env:
   NODE_ENV: production
   PORT: "3000"
   NEXT_PUBLIC_API_URL: "http://${{ values.appName }}-backend:4000"
   OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.observability.svc.cluster.local:4318"
 
-# Références optionnelles à des ConfigMaps/Secrets existants (ex. Vault / External Secrets)
 envFrom: []
-#  - secretRef:
-#      name: ${{ values.appName }}-frontend-secrets
-
-# Secret géré optionnellement par le chart (désactivé par défaut : préférer Vault)
 secret:
   enabled: false
   data: {}

@@ -1,4 +1,3 @@
-# Configuration GitGuardian (détection de secrets)
 version: 2
 secret:
   ignored_paths:
