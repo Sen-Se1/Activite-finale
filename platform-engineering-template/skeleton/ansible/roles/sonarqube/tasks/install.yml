@@ -1,5 +1,4 @@
 ---
-# Installation et configuration de SonarQube sur K3S via Helm (T3.4)
 - name: Ajouter le dépôt Helm SonarQube
   kubernetes.core.helm_repository:
     name: sonarsource

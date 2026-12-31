@@ -1,5 +1,4 @@
 ---
-# Rôle common : prérequis OS des nœuds + configuration commune du contrôleur (T3.2)
 - name: Installer les paquets système requis
   ansible.builtin.package:
     name: "{{ common_packages }}"

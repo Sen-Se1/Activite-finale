@@ -1,5 +1,4 @@
 ---
-# Valeurs par défaut du rôle k3s (T3.2/T3.3)
 k3s_install_channel: stable
 k3s_install_script_url: https://get.k3s.io
 k3s_server_port: 6443

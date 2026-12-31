@@ -1,6 +1,4 @@
 ---
-# Configuration automatique Harbor via API v2.0 (T7.2)
-# Active quand harbor_configure_api: true et que Harbor est accessible
 - name: Générer un secret aléatoire en mémoire et initialiser les noms (jamais en clair dans les fichiers)
   ansible.builtin.set_fact:
     harbor_robot_secret_value: "{{ lookup('password', '/dev/null length=28 chars=ascii_letters,digits') }}"

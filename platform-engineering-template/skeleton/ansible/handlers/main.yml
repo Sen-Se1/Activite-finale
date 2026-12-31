@@ -1,7 +1,4 @@
 ---
-# Handlers génériques partagés par les rôles (T3.2)
-# Importés depuis chaque rôle via :
-#   - ansible.builtin.import_tasks: "{{ role_path }}/../../handlers/main.yml"
 - name: Reload systemd daemon
   ansible.builtin.systemd:
     daemon_reload: true

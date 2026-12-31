@@ -1,4 +1,3 @@
-# Values Helm Grafana — {{ app_name }} (T3.2/T3.4/T10.2)
 adminUser: {{ grafana_admin_user }}
 adminPassword: "{{ vault_grafana_admin_password | default(lookup('env', 'GRAFANA_ADMIN_PASSWORD') | default('', true), true) }}"
 service:
@@ -22,7 +21,6 @@ datasources:
           httpMethod: GET
           serviceMap:
             datasourceUid: prometheus
-# Sidecar provisionne automatiquement les ConfigMap etiquetes grafana_dashboard: "1"
 sidecar:
   dashboards:
     enabled: true

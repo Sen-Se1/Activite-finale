@@ -1,8 +1,5 @@
-# Values Helm SonarQube — {{ app_name }} (T3.2/T3.4)
-# SonarQube Community Build (chart >= 2025 : 'edition' remplacé par community.enabled)
 community:
   enabled: true
-# Passcode requis par le chart >= 2025 (réutilise le secret admin, jamais en clair ici)
 monitoringPasscode: "{{ vault_sonarqube_admin_password | default(lookup('env', 'SONARQUBE_ADMIN_PASSWORD') | default(app_name + '-monitoring', true), true) }}"
 service:
   type: NodePort

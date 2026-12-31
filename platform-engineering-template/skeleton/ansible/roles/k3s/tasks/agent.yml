@@ -1,5 +1,4 @@
 ---
-# Jointure des nœuds workers K3S (T3.3)
 - name: Récupérer le token de jointure depuis le master
   ansible.builtin.set_fact:
     k3s_node_token: "{{ hostvars[groups['masters'][0]]['k3s_cluster_token'] | default(k3s_node_token | default('')) }}"

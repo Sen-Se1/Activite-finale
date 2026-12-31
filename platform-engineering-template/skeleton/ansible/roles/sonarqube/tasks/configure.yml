@@ -1,6 +1,4 @@
 ---
-# Configuration automatique de SonarQube via API HTTP (T9.1)
-# Active quand sonarqube_configure_api: true
 - name: Vérifier qu'un mot de passe admin non vide est fourni (env SONARQUBE_ADMIN_PASSWORD ou vault)
   ansible.builtin.assert:
     that:

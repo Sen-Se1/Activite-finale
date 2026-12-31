@@ -1,8 +1,4 @@
 ---
-# Playbook principal : déploiement complet de la plateforme (T3.5)
-# Exécution complète : ansible-playbook -i inventories/hosts.ini site.yaml
-# Dry-run config     : ansible-playbook -i inventories/hosts.ini site.yaml --tags config
-# Ciblé par outil    : ansible-playbook -i inventories/hosts.ini site.yaml --tags argocd
 - name: Rendre les configurations Jinja2 des outils sur le contrôleur
   hosts: localhost
   connection: local

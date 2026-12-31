@@ -1,5 +1,4 @@
 ---
-# Installation et configuration de Grafana sur K3S via Helm (T3.4)
 - name: Ajouter le dépôt Helm Grafana
   kubernetes.core.helm_repository:
     name: grafana

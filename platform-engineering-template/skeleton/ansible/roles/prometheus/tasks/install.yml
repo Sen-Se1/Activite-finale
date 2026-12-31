@@ -1,5 +1,4 @@
 ---
-# Installation et configuration de Prometheus sur K3S via Helm (T3.4)
 - name: Ajouter le dépôt Helm prometheus-community
   kubernetes.core.helm_repository:
     name: prometheus-community

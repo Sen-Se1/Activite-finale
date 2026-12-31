@@ -1,5 +1,4 @@
 ---
-# Valeurs par défaut du rôle argocd (T3.2 ; déploiement en T3.4)
 argocd_namespace: argocd
 argocd_chart_ref: argo/argo-cd
 argocd_repo_url: "https://{{ git_host }}/{{ git_owner }}/{{ git_repo_name }}"

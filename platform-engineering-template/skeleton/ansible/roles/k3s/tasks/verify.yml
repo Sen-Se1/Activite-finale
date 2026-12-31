@@ -1,5 +1,4 @@
 ---
-# Vérification de l'état du cluster K3S et de l'accès kubectl (T3.3)
 - name: Vérifier que tous les nœuds du cluster sont Ready
   ansible.builtin.command:
     cmd: kubectl get nodes --no-headers

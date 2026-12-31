@@ -1,5 +1,4 @@
 ---
-# Installation et configuration d'ArgoCD sur K3S via Helm (T3.4)
 - name: Ajouter le dépôt Helm ArgoCD
   kubernetes.core.helm_repository:
     name: argo

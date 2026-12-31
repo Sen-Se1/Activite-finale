@@ -1,5 +1,4 @@
 ---
-# Valeurs par défaut du rôle vault (T3.2 ; déploiement en T3.4)
 vault_namespace: vault
 vault_chart_ref: hashicorp/vault
 vault_secret_path_prefix: "{{ vault_path_prefix }}"

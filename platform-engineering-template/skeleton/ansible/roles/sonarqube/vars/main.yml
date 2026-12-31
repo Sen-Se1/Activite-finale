@@ -1,3 +1,2 @@
 ---
-# Variables internes du rôle sonarqube
 sonarqube_config_dir: "{{ ansible_role_staging_dir }}/sonarqube"

@@ -1,5 +1,4 @@
 ---
-# Rôle k3s : rendu des configurations (T3.2) et déploiement cluster 3 nœuds (T3.3)
 - name: Créer le répertoire de configuration K3S
   ansible.builtin.file:
     path: "{{ ansible_role_staging_dir }}/k3s"

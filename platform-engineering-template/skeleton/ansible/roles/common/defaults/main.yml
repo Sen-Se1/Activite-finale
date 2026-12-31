@@ -1,5 +1,4 @@
 ---
-# Valeurs par défaut du rôle common (T3.2)
 common_packages:
   - curl
   - wget

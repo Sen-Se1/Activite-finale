@@ -1,5 +1,4 @@
 ---
-# Installation et configuration de Jenkins sur K3S via Helm (T3.4)
 - name: Ajouter le dépôt Helm Jenkins
   kubernetes.core.helm_repository:
     name: jenkins

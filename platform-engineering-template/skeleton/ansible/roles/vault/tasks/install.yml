@@ -1,5 +1,4 @@
 ---
-# Installation, initialisation et configuration de HashiCorp Vault sur K3S via Helm (T3.4/T8.1)
 - name: Ajouter le dépôt Helm HashiCorp
   kubernetes.core.helm_repository:
     name: hashicorp

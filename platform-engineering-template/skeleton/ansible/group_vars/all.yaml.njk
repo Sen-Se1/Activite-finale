@@ -1,6 +1,4 @@
 ---
-# Variables communes (T3.1) — alignées sur platform-config.yaml (source de vérité unique).
-# Convention : préfixe par domaine (<domaine>_<nom>), jamais de secret en clair.
 app_name: ${{ values.appName }}
 app_description: ${{ values.description }}
 app_owner: ${{ values.owner }}
@@ -18,10 +16,8 @@ git_repo_name: ${{ values.repoName }}
 ci_provider: ${{ values.ciProvider }}
 slack_channel: ${{ values.slackChannel }}
 enable_slack_notifications: ${{ values.enableSlackNotifications }}
-# Webhook Slack résolu depuis ansible-vault (vault_slack_webhook_url) ou env SLACK_WEBHOOK_URL
 slack_webhook_url: "{{ vault_slack_webhook_url | default(lookup('env', 'SLACK_WEBHOOK_URL') | default('', true), true) }}"
 
-# Exposition NodePort des UIs/API (accessible depuis l'hôte et les nœuds du cluster)
 platform_node_ip: "{{ lookup('env', 'PLATFORM_NODE_IP') | default(k3s_master_ip, true) }}"
 platform_ports:
   harbor: 30080
@@ -58,20 +54,13 @@ sonar_project_keys:
 grafana_dashboard_uid: ${{ values.appName }}-${{ values.environment }}-overview
 opentelemetry_collector_endpoint: http://otel-collector.observability.svc.cluster.local:4318
 
-# Connexion SSH (surchargeable via env ou inventories/hosts.local.ini)
 ansible_user: "{{ lookup('env', 'ANSIBLE_USER') | default('ubuntu', true) }}"
 ansible_ssh_private_key_file: "{{ lookup('env', 'ANSIBLE_SSH_KEY') | default('~/.ssh/id_ed25519', true) }}"
 
-# Secrets : résolus depuis ansible-vault (group_vars/secrets.yaml) ou variables d'environnement.
-# Ne jamais écrire de mot de passe ou de token dans ce fichier versionné.
-# Jeton de jointure K3S : ansible-vault (vault_k3s_node_token) ou env K3S_NODE_TOKEN
 k3s_node_token: "{{ vault_k3s_node_token | default(lookup('env', 'K3S_NODE_TOKEN') | default('', true), true) }}"
 
-# Rendu local des configurations Jinja2 des outils (T3.2)
 ansible_role_staging_dir: "{{ playbook_dir }}/generated"
 k3s_kubeconfig_path: /etc/rancher/k3s/k3s.yaml
 k3s_kubeconfig_local_path: "{{ playbook_dir }}/generated/kubeconfig"
-# Passé à true par le rôle K3S une fois le cluster opérationnel (T3.3)
 k3s_cluster_ready: false
-# Fichier local (hors dépôt) où sont écrits les secrets générés pour GitHub Actions
 platform_secrets_file: "{{ lookup('env', 'HOME') | default('/tmp', true) }}/.platform-secrets.env"

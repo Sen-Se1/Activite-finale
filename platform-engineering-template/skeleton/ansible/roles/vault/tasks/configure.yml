@@ -1,6 +1,4 @@
 ---
-# Configuration automatisée de HashiCorp Vault via API HTTP (T8.1)
-# Active quand vault_configure_api: true et VAULT_TOKEN fourni
 - name: Activer le moteur de secrets KV v2 (secret/)
   ansible.builtin.uri:
     url: "{{ vault_addr }}/v1/sys/mounts/{{ vault_kv_mount | default('secret') }}"

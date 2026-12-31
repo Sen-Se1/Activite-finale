@@ -1,5 +1,4 @@
 ---
-# Installation et configuration du nœud master K3S (T3.3)
 - name: Créer le répertoire de configuration K3S sur le master
   ansible.builtin.file:
     path: "{{ k3s_config_dir }}"

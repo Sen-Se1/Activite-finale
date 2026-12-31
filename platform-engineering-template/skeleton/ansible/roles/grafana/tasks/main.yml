@@ -1,5 +1,4 @@
 ---
-# Rôle grafana : rendu des configurations Jinja2 (T3.2) ; le déploiement est fait par install.yml (T3.4)
 
 - name: Créer le répertoire de configuration grafana
   ansible.builtin.file:

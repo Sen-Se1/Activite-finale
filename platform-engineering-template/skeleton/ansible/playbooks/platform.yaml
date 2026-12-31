@@ -1,7 +1,4 @@
 ---
-# Playbook dédié : déploiement des outils plateforme sur un cluster K3S existant
-# Exécution : ansible-playbook -i inventories/hosts.ini playbooks/platform.yaml
-# Ciblé     : ansible-playbook -i inventories/hosts.ini playbooks/platform.yaml --tags argocd,harbor
 - name: Déployer les outils plateforme sur K3S via Helm
   hosts: localhost
   connection: local
